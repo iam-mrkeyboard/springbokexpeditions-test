@@ -1,0 +1,32 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+
+const sections = [
+  { slug: 'section-nav', label: 'Navigation Bar' },
+  { slug: 'section-hero', label: 'Hero Section' },
+  { slug: 'section-services', label: 'Services' },
+  { slug: 'section-discover', label: 'Discover Tanzania' },
+  { slug: 'section-features', label: 'Feature Cards' },
+  { slug: 'section-destinations', label: 'Destinations' },
+  { slug: 'section-packages', label: 'Safari Packages' },
+  { slug: 'section-why-us', label: 'Why Choose Us' },
+  { slug: 'section-faq', label: 'FAQ' },
+  { slug: 'section-footer', label: 'Footer' },
+];
+---
+
+<AdminLayout title="Sections">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {sections.map((section) => (
+      <a
+        href={`/admin/sections/${section.slug}`}
+        class="bg-white rounded-lg shadow-sm border border-earth-200 p-6 hover:shadow-md hover:border-gold transition-all group"
+      >
+        <h3 class="font-serif text-lg font-bold text-earth-800 mb-1">{section.label}</h3>
+        <span class="inline-flex items-center gap-1 text-gold text-sm mt-3 group-hover:gap-2 transition-all">
+          Edit <span aria-hidden="true">&rarr;</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</AdminLayout>

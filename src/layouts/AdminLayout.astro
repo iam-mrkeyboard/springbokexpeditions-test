@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+const csrfToken = crypto.randomUUID();
+Astro.cookies.set('csrf-token', csrfToken, {
+  httpOnly: false,
+  sameSite: 'strict',
+  path: '/',
+  maxAge: 3600,
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content={csrfToken} />
+    <title>{title} — SpringBok Admin</title>
+  </head>
+  <body class="bg-earth-50 text-earth-800 font-sans antialiased min-h-screen">
+    <header class="bg-earth-900 text-white">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <a href="/admin" class="text-xl font-serif font-bold">SpringBok Admin</a>
+        <nav class="flex items-center gap-6" role="list">
+          <a href="/admin" class="text-earth-300 hover:text-white transition-colors text-sm">Dashboard</a>
+          <a href="/admin/sections" class="text-earth-300 hover:text-white transition-colors text-sm">Sections</a>
+          <a href="/" target="_blank" class="text-earth-300 hover:text-white transition-colors text-sm">View Site &nearr;</a>
+          <form action="/api/admin/logout" method="POST" class="inline">
+            <button type="submit" class="text-red-400 hover:text-red-300 transition-colors text-sm">Logout</button>
+          </form>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+      <h1 class="font-serif text-2xl font-bold mb-6">{title}</h1>
+      <slot />
+    </main>
+
+    <footer class="border-t border-earth-200 py-6 text-center text-earth-400 text-xs">
+      Admin Panel — SpringBok Expeditions
+    </footer>
+  </body>
+</html>

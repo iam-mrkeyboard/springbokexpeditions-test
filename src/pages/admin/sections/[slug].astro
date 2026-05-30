@@ -1,0 +1,305 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+
+const slug = Astro.params.slug!;
+
+const sectionNames: Record<string, string> = {
+  'section-nav': 'Navigation Bar',
+  'section-hero': 'Hero Section',
+  'section-services': 'Services',
+  'section-discover': 'Discover Tanzania',
+  'section-features': 'Feature Cards',
+  'section-destinations': 'Destinations',
+  'section-packages': 'Safari Packages',
+  'section-why-us': 'Why Choose Us',
+  'section-faq': 'FAQ',
+  'section-footer': 'Footer',
+};
+
+const sectionName = sectionNames[slug] || slug;
+---
+
+<AdminLayout title={`Edit: ${sectionName}`}>
+  <div class="bg-white rounded-lg shadow-md p-6 md:p-8">
+    <p class="text-earth-500 text-sm mb-6">
+      Editing <code class="bg-earth-100 px-2 py-0.5 rounded text-xs">{slug}</code>
+    </p>
+
+    <div id="loading" class="text-center py-12 text-earth-400">
+      <span>Loading section data...</span>
+    </div>
+
+    <form id="sectionForm" class="hidden" data-slug={slug}>
+      <div id="fields-container"></div>
+
+      <div class="flex items-center justify-between mt-8 pt-6 border-t border-earth-200">
+        <span id="save-status" class="text-sm text-earth-400"></span>
+        <button
+          type="submit"
+          class="btn-primary cursor-pointer"
+        >
+          Save Changes
+        </button>
+      </div>
+    </form>
+
+    <div id="error-container" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"></div>
+  </div>
+</AdminLayout>
+
+<script>
+  const slug = document.querySelector<HTMLFormElement>('#sectionForm')!.dataset.slug!;
+  const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || '';
+
+  async function loadSection() {
+    const loadingEl = document.getElementById('loading')!;
+    const formEl = document.getElementById('sectionForm')!;
+    const container = document.getElementById('fields-container')!;
+    const errorEl = document.getElementById('error-container')!;
+
+    try {
+      const res = await fetch(`/api/admin/sections/${slug}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+
+      for (const [key, value] of Object.entries(data)) {
+        const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
+
+        if (Array.isArray(value)) {
+          container.appendChild(buildArrayField(key, label, value));
+        } else if (typeof value === 'boolean') {
+          container.appendChild(buildBooleanField(key, label, value));
+        } else if (key.endsWith('Image') || key.endsWith('Url') || key.endsWith('Href')) {
+          container.appendChild(buildImageField(key, label, value as string));
+        } else if (key === 'description' || key === 'answer') {
+          container.appendChild(buildTextareaField(key, label, value as string));
+        } else {
+          container.appendChild(buildTextField(key, label, value as string));
+        }
+      }
+
+      loadingEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+    } catch (err) {
+      console.error('Failed to load section:', err);
+      loadingEl.textContent = 'Failed to load section data. The database may not be configured yet.';
+      errorEl.classList.remove('hidden');
+      errorEl.textContent = String(err);
+    }
+  }
+
+  function buildTextField(name: string, label: string, value: string): HTMLElement {
+    const div = document.createElement('div');
+    div.className = 'mb-4';
+    div.innerHTML = `<label class="block text-sm font-medium mb-1">${label}</label><input type="text" name="${name}" value="${escapeHtml(value)}" class="w-full px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent" />`;
+    return div;
+  }
+
+  function buildTextareaField(name: string, label: string, value: string): HTMLElement {
+    const div = document.createElement('div');
+    div.className = 'mb-4';
+    div.innerHTML = `<label class="block text-sm font-medium mb-1">${label}</label><textarea name="${name}" rows="4" class="w-full px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent">${escapeHtml(value)}</textarea>`;
+    return div;
+  }
+
+  function buildBooleanField(name: string, label: string, value: boolean): HTMLElement {
+    const div = document.createElement('div');
+    div.className = 'mb-4 flex items-center gap-3';
+    div.innerHTML = `<input type="checkbox" name="${name}" id="field-${name}" ${value ? 'checked' : ''} class="w-4 h-4 text-gold focus:ring-gold rounded" /><label for="field-${name}" class="text-sm font-medium">${label}</label>`;
+    return div;
+  }
+
+  function buildImageField(name: string, label: string, value: string): HTMLElement {
+    const div = document.createElement('div');
+    div.className = 'mb-4';
+    div.innerHTML = `
+      <label class="block text-sm font-medium mb-1">${label}</label>
+      <div class="flex gap-2">
+        <input type="text" name="${name}" value="${escapeHtml(value)}" class="flex-1 px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent" />
+        <button type="button" class="px-4 py-2 bg-earth-100 text-earth-600 rounded hover:bg-earth-200 text-sm browse-btn" data-field="${name}">Browse</button>
+      </div>
+      ${value ? `<img src="${escapeHtml(value)}" alt="" class="mt-2 max-h-32 rounded border" />` : ''}
+      <div class="upload-zone mt-2 border-2 border-dashed border-earth-200 rounded p-4 text-center text-earth-400 text-sm hidden" data-field="${name}">
+        Drop image or paste URL
+      </div>
+    `;
+    return div;
+  }
+
+  function buildArrayField(name: string, label: string, value: unknown[]): HTMLElement {
+    const container = document.createElement('div');
+    container.className = 'mb-6 p-4 bg-earth-50 rounded-lg';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center justify-between mb-3';
+    header.innerHTML = `<span class="text-sm font-semibold">${label} (${value.length} items)</span>`;
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'text-xs text-gold hover:text-gold-dark font-medium';
+    addBtn.textContent = `+ Add ${label} item`;
+    header.appendChild(addBtn);
+
+    const itemsContainer = document.createElement('div');
+    itemsContainer.className = 'space-y-3';
+    itemsContainer.dataset.name = name;
+
+    const isObjectArray = value.length > 0 && typeof value[0] === 'object' && value[0] !== null;
+
+    if (isObjectArray) {
+      (value as Record<string, unknown>[]).forEach((item, i) => {
+        itemsContainer.appendChild(buildObjectItem(name, item, i));
+      });
+    } else {
+      value.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2';
+        row.innerHTML = `
+          <input type="text" name="${name}[${i}]" value="${escapeHtml(String(item))}" class="flex-1 px-3 py-1.5 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />
+          <button type="button" class="remove-array-item px-2 py-1 text-red-500 hover:text-red-700 text-sm" aria-label="Remove">✕</button>
+        `;
+        itemsContainer.appendChild(row);
+      });
+    }
+
+    addBtn.addEventListener('click', () => {
+      if (isObjectArray) {
+        itemsContainer.appendChild(buildObjectItem(name, {}, (value as unknown[]).length + itemsContainer.children.length));
+      } else {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2';
+        row.innerHTML = `
+          <input type="text" name="${name}[${itemsContainer.children.length}]" class="flex-1 px-3 py-1.5 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />
+          <button type="button" class="remove-array-item px-2 py-1 text-red-500 hover:text-red-700 text-sm" aria-label="Remove">✕</button>
+        `;
+        itemsContainer.appendChild(row);
+      }
+    });
+
+    itemsContainer.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList.contains('remove-array-item')) {
+        target.closest('.array-item')?.remove() || target.parentElement?.remove();
+      }
+    });
+
+    container.appendChild(header);
+    container.appendChild(itemsContainer);
+    return container;
+  }
+
+  function buildObjectItem(name: string, item: Record<string, unknown>, index: number): HTMLElement {
+    const div = document.createElement('div');
+    div.className = 'array-item p-3 bg-white rounded border border-earth-200';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center justify-between mb-2';
+    header.innerHTML = `<span class="text-xs text-earth-500">Item ${index + 1}</span><button type="button" class="remove-array-item text-red-500 hover:text-red-700 text-sm" aria-label="Remove">✕</button>`;
+    div.appendChild(header);
+
+    for (const [k, v] of Object.entries(item)) {
+      const fieldDiv = document.createElement('div');
+      fieldDiv.className = 'mb-2';
+      const label = k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
+      fieldDiv.innerHTML = `<label class="block text-xs font-medium mb-0.5 text-earth-500">${label}</label><input type="text" name="${name}[${index}].${k}" value="${escapeHtml(String(v ?? ''))}" class="w-full px-3 py-1 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />`;
+      div.appendChild(fieldDiv);
+    }
+
+    return div;
+  }
+
+  function escapeHtml(str: string): string {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  document.getElementById('sectionForm')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const saveStatus = document.getElementById('save-status')!;
+
+    saveStatus.textContent = 'Saving...';
+    saveStatus.className = 'text-sm text-gold';
+
+    const data = collectFormData(form);
+
+    try {
+      const res = await fetch(`/api/admin/sections/${slug}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-csrf-token': csrfToken,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (res.ok) {
+        saveStatus.textContent = 'Saved successfully!';
+        saveStatus.className = 'text-sm text-green-600';
+        setTimeout(() => {
+          saveStatus.textContent = '';
+        }, 3000);
+      } else {
+        const err = await res.json();
+        saveStatus.textContent = `Error: ${err.error || 'Unknown error'}`;
+        saveStatus.className = 'text-sm text-red-600';
+      }
+    } catch (err) {
+      saveStatus.textContent = 'Network error. Could not save.';
+      saveStatus.className = 'text-sm text-red-600';
+    }
+  });
+
+  function collectFormData(form: HTMLFormElement): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
+
+    const textFields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[type="text"], textarea');
+    textFields.forEach(el => {
+      const name = el.name;
+      result[name] = el.value;
+    });
+
+    const checkboxes = form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    checkboxes.forEach(el => {
+      result[el.name] = el.checked;
+    });
+
+    const arrayContainers = form.querySelectorAll<HTMLElement>('[data-name]');
+    arrayContainers.forEach(container => {
+      const name = container.dataset.name!;
+      const items = Array.from(container.children).filter(el => el.classList.contains('array-item') || el.tagName === 'DIV');
+
+      if (items.length === 0) {
+        result[name] = [];
+        return;
+      }
+
+      const isObjectArray = items[0].classList.contains('array-item');
+      if (isObjectArray) {
+        const arr: Record<string, unknown>[] = [];
+        items.forEach(item => {
+          const obj: Record<string, unknown> = {};
+          item.querySelectorAll<HTMLInputElement>('input[type="text"]').forEach(inp => {
+            const key = (inp.name.split('.').pop() || inp.name);
+            obj[key] = inp.value;
+          });
+          arr.push(obj);
+        });
+        result[name] = arr;
+      } else {
+        const arr: string[] = [];
+        items.forEach(item => {
+          const input = item.querySelector('input');
+          if (input && input.value.trim()) {
+            arr.push(input.value);
+          }
+        });
+        result[name] = arr;
+      }
+    });
+
+    return result;
+  }
+
+  loadSection();
+</script>
