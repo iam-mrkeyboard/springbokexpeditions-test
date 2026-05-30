@@ -20,23 +20,21 @@ export function getPool(): Pool {
   return pool;
 }
 
-export type QueryResult<T = RowDataPacket> = [T[], ResultSetHeader];
-
 export async function query<T extends RowDataPacket>(
   sql: string,
-  params?: unknown[]
+  params?: unknown[],
 ): Promise<T[]> {
   const conn = getPool();
-  const [rows] = await conn.execute<T[]>(sql, params);
+  const [rows] = await conn.execute<T[]>({ sql, values: params as never });
   return rows;
 }
 
 export async function execute(
   sql: string,
-  params?: unknown[]
+  params?: unknown[],
 ): Promise<ResultSetHeader> {
   const conn = getPool();
-  const [result] = await conn.execute<ResultSetHeader>(sql, params);
+  const [result] = await conn.execute<ResultSetHeader>({ sql, values: params as never });
   return result;
 }
 

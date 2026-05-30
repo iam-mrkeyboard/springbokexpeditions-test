@@ -66,7 +66,7 @@ export async function getSectionData<T>(
       }
       console.warn(
         `[CMS] Schema validation failed for "${slug}"`,
-        validated.error?.errors ?? validated.error,
+        validated.error?.issues ?? validated.error,
       );
       setCache(slug, fallback);
       return fallback;
