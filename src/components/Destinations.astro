@@ -1,0 +1,50 @@
+---
+import { getSectionData } from '../lib/cms';
+import { DestinationsSchema } from '../lib/schemas';
+import { destinationsFallback } from '../lib/seeds';
+import type { DestinationsData } from '../lib/schemas';
+
+const data = await getSectionData<DestinationsData>(
+  'section-destinations',
+  destinationsFallback,
+  DestinationsSchema,
+);
+---
+
+<section class="bg-earth-50">
+  <div class="section-padding">
+    <div class="text-center mb-12">
+      <span class="section-subtitle">{data.subtitle}</span>
+      <h2 class="section-title">{data.title}</h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {data.items.map((item) => (
+        <div class="group relative h-80 rounded-lg overflow-hidden shadow-md">
+          <img
+            src={item.imageUrl}
+            alt={item.imageAlt}
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            loading="lazy"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+            <h3 class="font-serif text-xl font-bold mb-2">{item.name}</h3>
+            <p class="text-white/70 text-sm mb-4">{item.description}</p>
+            <a
+              href={item.linkHref}
+              class="text-gold-light text-sm font-semibold hover:text-gold transition-colors inline-flex items-center gap-1"
+            >
+              {item.linkLabel}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="text-center mt-12">
+      <a href={data.ctaHref} class="btn-primary">{data.ctaLabel}</a>
+    </div>
+  </div>
+</section>

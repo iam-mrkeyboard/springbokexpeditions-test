@@ -1,0 +1,70 @@
+---
+import { getSectionData } from '../lib/cms';
+import { FAQSchema } from '../lib/schemas';
+import { faqFallback } from '../lib/seeds';
+import type { FAQData } from '../lib/schemas';
+
+const data = await getSectionData<FAQData>('section-faq', faqFallback, FAQSchema);
+---
+
+<section class="bg-white">
+  <div class="section-padding">
+    <div class="text-center mb-12">
+      <span class="section-subtitle">{data.subtitle}</span>
+      <h2 class="section-title">{data.title}</h2>
+      {data.description && (
+        <p class="text-earth-500 max-w-2xl mx-auto">{data.description}</p>
+      )}
+    </div>
+
+    <div class="max-w-3xl mx-auto divide-y divide-earth-200">
+      {data.items.map((item, index) => {
+        const id = `faq-${index}`;
+        return (
+          <div class="py-4">
+            <button
+              type="button"
+              class="faq-toggle w-full flex items-center justify-between text-left py-2 group"
+              aria-expanded="false"
+              aria-controls={id}
+              data-target={id}
+            >
+              <span class="font-serif text-lg font-semibold text-earth-800 group-hover:text-gold-dark transition-colors pr-4">
+                {item.question}
+              </span>
+              <svg
+                class="faq-icon w-5 h-5 flex-shrink-0 text-gold transition-transform duration-300"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id={id} class="faq-answer hidden pt-2 pb-2" role="region">
+              <p class="text-earth-600 leading-relaxed">{item.answer}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.faq-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById((btn as HTMLElement).dataset.target || '');
+      if (!target) return;
+      const isOpen = !target.classList.contains('hidden');
+      document.querySelectorAll('.faq-answer').forEach((el) => el.classList.add('hidden'));
+      document.querySelectorAll('.faq-toggle').forEach((el) => el.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('.faq-icon').forEach((el) => el.classList.remove('rotate-180'));
+      if (!isOpen) {
+        target.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.querySelector('.faq-icon')?.classList.add('rotate-180');
+      }
+    });
+  });
+</script>

@@ -1,0 +1,57 @@
+---
+import { getSectionData } from '../lib/cms';
+import { PackagesSchema } from '../lib/schemas';
+import { packagesFallback } from '../lib/seeds';
+import type { PackagesData } from '../lib/schemas';
+
+const data = await getSectionData<PackagesData>(
+  'section-packages',
+  packagesFallback,
+  PackagesSchema,
+);
+---
+
+<section class="bg-earth-900 text-white">
+  <div class="section-padding">
+    <div class="text-center mb-12">
+      <span class="section-subtitle">{data.subtitle}</span>
+      <h2 class="section-title text-white">{data.title}</h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {data.items.map((item) => (
+        <div class="group bg-earth-800 rounded-lg overflow-hidden shadow-lg transition-transform hover:-translate-y-1">
+          <div class="relative h-52 overflow-hidden">
+            <img
+              src={item.imageUrl}
+              alt={item.imageAlt}
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+            <div class="absolute top-4 right-4 bg-gold text-white text-xs font-bold px-3 py-1 rounded-full">
+              {item.duration}
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 text-gold-light text-xs uppercase tracking-wider mb-2">
+              <span>{item.location}</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold mb-2">{item.name}</h3>
+            <p class="text-earth-300 text-sm mb-4">{item.description}</p>
+            <a
+              href={item.linkHref}
+              class="text-gold-light hover:text-gold text-sm font-semibold transition-colors inline-flex items-center gap-1"
+            >
+              {item.linkLabel}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="text-center mt-12">
+      <a href={data.ctaHref} class="btn-primary">{data.ctaLabel}</a>
+    </div>
+  </div>
+</section>

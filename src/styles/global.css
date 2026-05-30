@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #f0f7e8;
+  --color-brand-100: #d9ecbf;
+  --color-brand-200: #bcdb91;
+  --color-brand-300: #9ec963;
+  --color-brand-400: #82b83e;
+  --color-brand-500: #689f1e;
+  --color-brand-600: #54801a;
+  --color-brand-700: #406215;
+  --color-brand-800: #2d4510;
+  --color-brand-900: #1a2a0b;
+
+  --color-earth-50: #faf7f2;
+  --color-earth-100: #f0e8d8;
+  --color-earth-200: #e0d1b8;
+  --color-earth-300: #c4af8e;
+  --color-earth-400: #a6906a;
+  --color-earth-500: #8b7355;
+  --color-earth-600: #6e5a42;
+  --color-earth-700: #534332;
+  --color-earth-800: #3a2e22;
+  --color-earth-900: #211a13;
+
+  --color-gold: #d4a843;
+  --color-gold-light: #e8c96a;
+  --color-gold-dark: #a8822e;
+
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Georgia', Cambria, 'Times New Roman', serif;
+}
+
+.btn-primary {
+  @apply inline-block bg-gold text-white font-semibold px-8 py-3 rounded-sm uppercase tracking-wider text-sm transition-all duration-300 hover:bg-gold-dark;
+}
+
+.btn-secondary {
+  @apply inline-block border-2 border-white text-white font-semibold px-8 py-3 rounded-sm uppercase tracking-wider text-sm transition-all duration-300 hover:bg-white hover:text-earth-800;
+}
+
+.section-padding {
+  @apply px-6 py-16 md:px-12 md:py-24 max-w-7xl mx-auto;
+}
+
+.section-subtitle {
+  @apply text-gold uppercase tracking-[0.2em] text-sm font-semibold mb-3;
+}
+
+.section-title {
+  @apply font-serif text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight;
+}

@@ -1,0 +1,87 @@
+---
+import { getSectionData } from '../lib/cms';
+import { NavigationSchema } from '../lib/schemas';
+import { navigationFallback } from '../lib/seeds';
+import type { NavigationData } from '../lib/schemas';
+
+const data = await getSectionData<NavigationData>(
+  'section-nav',
+  navigationFallback,
+  NavigationSchema,
+);
+---
+
+<header class="fixed top-0 left-0 right-0 z-50 bg-earth-900/95 backdrop-blur-sm">
+  <!-- Top bar -->
+  <div class="hidden md:flex items-center justify-between px-6 py-2 border-b border-earth-700 text-earth-300 text-xs max-w-7xl mx-auto">
+    <a href={`mailto:${data.email}`} class="hover:text-gold transition-colors">
+      {data.ctaLabel}: {data.email}
+    </a>
+    <a href={`tel:${data.phone}`} class="hover:text-gold transition-colors flex items-center gap-1">
+      CALL US {data.phone}
+    </a>
+  </div>
+
+  <!-- Main nav -->
+  <nav class="flex items-center justify-between px-6 py-3 max-w-7xl mx-auto">
+    <a href="/" class="flex-shrink-0">
+      <img
+        src={data.logoUrl}
+        alt={data.logoAlt}
+        class="h-10 md:h-12 w-auto"
+        width="120"
+        height="48"
+      />
+    </a>
+
+    <!-- Desktop menu -->
+    <ul class="hidden lg:flex items-center gap-8" role="list">
+      {data.navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="text-white/90 hover:text-gold transition-colors text-sm uppercase tracking-wider font-medium"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mobile menu button -->
+    <button
+      id="mobile-menu-btn"
+      class="lg:hidden text-white p-2"
+      aria-label="Toggle menu"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="lg:hidden hidden bg-earth-900 border-t border-earth-700">
+    <ul class="flex flex-col px-6 py-4 gap-2" role="list">
+      {data.navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="block py-2 text-white/80 hover:text-gold transition-colors text-sm uppercase tracking-wider"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  btn?.addEventListener('click', () => menu?.classList.toggle('hidden'));
+</script>
+
+<!-- Spacer for fixed header -->
+<div class="h-[72px] md:h-[96px]"></div>

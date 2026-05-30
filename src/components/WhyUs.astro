@@ -1,0 +1,40 @@
+---
+import { getSectionData } from '../lib/cms';
+import { WhyUsSchema } from '../lib/schemas';
+import { whyUsFallback } from '../lib/seeds';
+import type { WhyUsData } from '../lib/schemas';
+
+const data = await getSectionData<WhyUsData>(
+  'section-why-us',
+  whyUsFallback,
+  WhyUsSchema,
+);
+---
+
+<section
+  class="relative py-16 md:py-24 bg-fixed"
+  style="background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/why-us.webp'); background-size: cover; background-position: center;"
+>
+  <div class="section-padding text-center text-white relative z-10">
+    <span class="section-subtitle">{data.subtitle}</span>
+    <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+      {data.title}
+    </h2>
+    <p class="max-w-3xl mx-auto text-white/80 text-base md:text-lg leading-relaxed mb-10">
+      {data.description}
+    </p>
+
+    {data.highlights.length > 0 && (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+        {data.highlights.map((highlight) => (
+          <div class="flex flex-col items-center gap-3 p-6 rounded-lg bg-white/10 backdrop-blur-sm">
+            <svg class="w-6 h-6 text-gold" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
+            </svg>
+            <span class="text-sm text-white/90">{highlight}</span>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</section>

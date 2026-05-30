@@ -1,0 +1,47 @@
+---
+import { getSectionData } from '../lib/cms';
+import { ServicesSchema } from '../lib/schemas';
+import { servicesFallback } from '../lib/seeds';
+import type { ServicesData } from '../lib/schemas';
+
+const data = await getSectionData<ServicesData>(
+  'section-services',
+  servicesFallback,
+  ServicesSchema,
+);
+---
+
+<section class="py-16 md:py-24 bg-earth-50">
+  <div class="section-padding">
+    {data.subtitle && <span class="section-subtitle">{data.subtitle}</span>}
+    {data.title && <h2 class="section-title">{data.title}</h2>}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-10">
+      {data.items.map((item) => (
+        <div class="group text-center p-6 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+            <img
+              src={item.iconUrl}
+              alt={item.title}
+              class="w-12 h-12 object-contain"
+              loading="lazy"
+            />
+          </div>
+          <h3 class="font-serif text-xl font-bold text-earth-800 mb-3">
+            {item.title}
+          </h3>
+          <p class="text-earth-500 text-sm leading-relaxed mb-4">
+            {item.description}
+          </p>
+          <a
+            href={item.linkHref}
+            class="text-gold text-sm font-semibold hover:text-gold-dark transition-colors inline-flex items-center gap-1"
+          >
+            {item.linkLabel}
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
