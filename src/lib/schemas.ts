@@ -1,0 +1,146 @@
+import { z } from 'zod';
+
+// ── Navigation ──
+export const NavigationSchema = z.object({
+  logoUrl: z.string(),
+  logoAlt: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  navItems: z.array(z.object({
+    label: z.string(),
+    href: z.string(),
+  })),
+  ctaLabel: z.string(),
+  ctaEmail: z.string(),
+});
+export type NavigationData = z.infer<typeof NavigationSchema>;
+
+// ── Hero ──
+export const HeroSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  backgroundImage: z.string(),
+  mapImage: z.string(),
+  buttons: z.array(z.object({
+    label: z.string(),
+    href: z.string(),
+    variant: z.enum(['primary', 'secondary']),
+  })),
+});
+export type HeroData = z.infer<typeof HeroSchema>;
+
+// ── Services ──
+export const ServicesSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  items: z.array(z.object({
+    iconUrl: z.string(),
+    title: z.string(),
+    description: z.string(),
+    linkLabel: z.string(),
+    linkHref: z.string(),
+  })),
+});
+export type ServicesData = z.infer<typeof ServicesSchema>;
+
+// ── Discover Tanzania ──
+export const DiscoverSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  imageUrl: z.string(),
+  imageAlt: z.string(),
+});
+export type DiscoverData = z.infer<typeof DiscoverSchema>;
+
+// ── Feature Cards (Zanzibar + Migration) ──
+export const FeatureCardsSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  cards: z.array(z.object({
+    imageUrl: z.string(),
+    imageAlt: z.string(),
+    title: z.string(),
+    description: z.string(),
+    linkLabel: z.string(),
+    linkHref: z.string(),
+  })),
+});
+export type FeatureCardsData = z.infer<typeof FeatureCardsSchema>;
+
+// ── Destinations ──
+export const DestinationsSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  items: z.array(z.object({
+    imageUrl: z.string(),
+    imageAlt: z.string(),
+    name: z.string(),
+    description: z.string(),
+    linkLabel: z.string(),
+    linkHref: z.string(),
+  })),
+  ctaLabel: z.string(),
+  ctaHref: z.string(),
+});
+export type DestinationsData = z.infer<typeof DestinationsSchema>;
+
+// ── Safari Packages ──
+export const PackagesSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  items: z.array(z.object({
+    imageUrl: z.string(),
+    imageAlt: z.string(),
+    name: z.string(),
+    description: z.string(),
+    linkLabel: z.string(),
+    linkHref: z.string(),
+    location: z.string(),
+    duration: z.string(),
+  })),
+  ctaLabel: z.string(),
+  ctaHref: z.string(),
+});
+export type PackagesData = z.infer<typeof PackagesSchema>;
+
+// ── Why Choose Us ──
+export const WhyUsSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  highlights: z.array(z.string()),
+});
+export type WhyUsData = z.infer<typeof WhyUsSchema>;
+
+// ── FAQ ──
+export const FAQSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  items: z.array(z.object({
+    question: z.string(),
+    answer: z.string(),
+  })),
+});
+export type FAQData = z.infer<typeof FAQSchema>;
+
+// ── Footer ──
+export const FooterSchema = z.object({
+  logoUrl: z.string(),
+  description: z.string(),
+  links: z.array(z.object({
+    label: z.string(),
+    href: z.string(),
+  })),
+  socialLinks: z.array(z.object({
+    platform: z.string(),
+    href: z.string(),
+    iconName: z.string(),
+  })),
+  copyright: z.string(),
+  developerCredit: z.string(),
+});
+export type FooterData = z.infer<typeof FooterSchema>;
