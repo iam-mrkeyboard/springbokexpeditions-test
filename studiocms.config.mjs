@@ -1,0 +1,22 @@
+import { defineStudioCMSConfig } from 'studiocms/config';
+import studioCMSHTML from '@studiocms/html';
+import studioCMSMD from '@studiocms/md';
+
+export default defineStudioCMSConfig({
+  dbStartPage: false,
+  verbose: true,
+  requireEmailVerification: false,
+  authConfig: {
+    enabled: true,
+    providers: {
+      usernameAndPassword: true,
+      usernameAndPasswordConfig: {
+        allowUserRegistration: false,
+      },
+    },
+  },
+  db: {
+    dialect: 'mysql',
+  },
+  plugins: [studioCMSHTML(), studioCMSMD()],
+});
