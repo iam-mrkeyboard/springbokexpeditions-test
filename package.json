@@ -14,15 +14,15 @@
   },
   "dependencies": {
     "@astrojs/node": "^3.0.0",
-    "@studiocms/html": "^0.1.0",
-    "@studiocms/md": "^0.1.0",
+    "@studiocms/html": "0.3.0",
+    "@studiocms/md": "0.3.0",
     "astro": "^5.0.0",
     "mysql2": "^3.11.0",
     "studiocms": "^0.4.4",
-    "zod": "^3.23.0"
+    "zod": "4.4.3"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^25.9.1",
     "patch-package": "^8.0.0",
     "typescript": "^5.5.0"
   }
