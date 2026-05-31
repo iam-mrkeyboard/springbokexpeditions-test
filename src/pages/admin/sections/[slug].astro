@@ -20,31 +20,29 @@ const sectionName = sectionNames[slug] || slug;
 ---
 
 <AdminLayout title={`Edit: ${sectionName}`}>
-  <div class="bg-white rounded-lg shadow-md p-6 md:p-8">
-    <p class="text-earth-500 text-sm mb-6">
-      Editing <code class="bg-earth-100 px-2 py-0.5 rounded text-xs">{slug}</code>
-    </p>
+  <p class="text-earth-500 text-sm mb-6">
+    Editing <code class="bg-earth-100 px-2 py-0.5 rounded text-xs">{slug}</code>
+  </p>
 
-    <div id="loading" class="text-center py-12 text-earth-400">
-      <span>Loading section data...</span>
-    </div>
-
-    <form id="sectionForm" class="hidden" data-slug={slug}>
-      <div id="fields-container"></div>
-
-      <div class="flex items-center justify-between mt-8 pt-6 border-t border-earth-200">
-        <span id="save-status" class="text-sm text-earth-400"></span>
-        <button
-          type="submit"
-          class="btn-primary cursor-pointer"
-        >
-          Save Changes
-        </button>
-      </div>
-    </form>
-
-    <div id="error-container" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"></div>
+  <div id="loading" class="text-center py-12 text-earth-400">
+    <span>Loading section data...</span>
   </div>
+
+  <form id="sectionForm" class="hidden" data-slug={slug}>
+    <div id="fields-container"></div>
+
+    <div class="flex items-center justify-between mt-8 pt-6 border-t border-earth-200">
+      <span id="save-status" class="text-sm text-earth-400"></span>
+      <button
+        type="submit"
+        class="btn-primary cursor-pointer"
+      >
+        Save Changes
+      </button>
+    </div>
+  </form>
+
+  <div id="error-container" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"></div>
 </AdminLayout>
 
 <script>
@@ -90,16 +88,18 @@ const sectionName = sectionNames[slug] || slug;
   }
 
   function buildTextField(name: string, label: string, value: string): HTMLElement {
+    const safeValue = escapeHtml(value ?? '');
     const div = document.createElement('div');
     div.className = 'mb-4';
-    div.innerHTML = `<label class="block text-sm font-medium mb-1">${label}</label><input type="text" name="${name}" value="${escapeHtml(value)}" class="w-full px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent" />`;
+    div.innerHTML = `<label class="block text-sm font-medium mb-1">${label}</label><input type="text" name="${name}" value="${safeValue}" class="w-full px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent" />`;
     return div;
   }
 
   function buildTextareaField(name: string, label: string, value: string): HTMLElement {
+    const safeValue = escapeHtml(value ?? '');
     const div = document.createElement('div');
     div.className = 'mb-4';
-    div.innerHTML = `<label class="block text-sm font-medium mb-1">${label}</label><textarea name="${name}" rows="4" class="w-full px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent">${escapeHtml(value)}</textarea>`;
+    div.innerHTML = `<label class="block text-sm font-medium mb-1">${label}</label><textarea name="${name}" rows="4" class="w-full px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent">${safeValue}</textarea>`;
     return div;
   }
 
@@ -111,15 +111,16 @@ const sectionName = sectionNames[slug] || slug;
   }
 
   function buildImageField(name: string, label: string, value: string): HTMLElement {
+    const safeValue = escapeHtml(value ?? '');
     const div = document.createElement('div');
     div.className = 'mb-4';
     div.innerHTML = `
       <label class="block text-sm font-medium mb-1">${label}</label>
       <div class="flex gap-2">
-        <input type="text" name="${name}" value="${escapeHtml(value)}" class="flex-1 px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent" />
+        <input type="text" name="${name}" value="${safeValue}" class="flex-1 px-4 py-2 border border-earth-200 rounded focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent" />
         <button type="button" class="px-4 py-2 bg-earth-100 text-earth-600 rounded hover:bg-earth-200 text-sm browse-btn" data-field="${name}">Browse</button>
       </div>
-      ${value ? `<img src="${escapeHtml(value)}" alt="" class="mt-2 max-h-32 rounded border" />` : ''}
+      ${safeValue ? `<img src="${safeValue}" alt="" class="mt-2 max-h-32 rounded border" />` : ''}
       <div class="upload-zone mt-2 border-2 border-dashed border-earth-200 rounded p-4 text-center text-earth-400 text-sm hidden" data-field="${name}">
         Drop image or paste URL
       </div>
@@ -153,10 +154,11 @@ const sectionName = sectionNames[slug] || slug;
       });
     } else {
       value.forEach((item, i) => {
+        const safeVal = escapeHtml(String(item ?? ''));
         const row = document.createElement('div');
         row.className = 'flex gap-2';
         row.innerHTML = `
-          <input type="text" name="${name}[${i}]" value="${escapeHtml(String(item))}" class="flex-1 px-3 py-1.5 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />
+          <input type="text" name="${name}[${i}]" value="${safeVal}" class="flex-1 px-3 py-1.5 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />
           <button type="button" class="remove-array-item px-2 py-1 text-red-500 hover:text-red-700 text-sm" aria-label="Remove">✕</button>
         `;
         itemsContainer.appendChild(row);
@@ -199,10 +201,11 @@ const sectionName = sectionNames[slug] || slug;
     div.appendChild(header);
 
     for (const [k, v] of Object.entries(item)) {
+      const safeVal = escapeHtml(String(v ?? ''));
       const fieldDiv = document.createElement('div');
       fieldDiv.className = 'mb-2';
       const label = k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
-      fieldDiv.innerHTML = `<label class="block text-xs font-medium mb-0.5 text-earth-500">${label}</label><input type="text" name="${name}[${index}].${k}" value="${escapeHtml(String(v ?? ''))}" class="w-full px-3 py-1 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />`;
+      fieldDiv.innerHTML = `<label class="block text-xs font-medium mb-0.5 text-earth-500">${label}</label><input type="text" name="${name}[${index}].${k}" value="${safeVal}" class="w-full px-3 py-1 border border-earth-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-gold" />`;
       div.appendChild(fieldDiv);
     }
 
@@ -252,50 +255,54 @@ const sectionName = sectionNames[slug] || slug;
 
   function collectFormData(form: HTMLFormElement): Record<string, unknown> {
     const result: Record<string, unknown> = {};
+    const arrayData: Record<string, Record<number, Record<string, string>>> = {};
 
     const textFields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[type="text"], textarea');
     textFields.forEach(el => {
       const name = el.name;
-      result[name] = el.value;
+      const match = name.match(/^(\w+)\[(\d+)\]\.(\w+)$/);
+      if (match) {
+        const [, arrayName, index, key] = match;
+        if (!arrayData[arrayName]) arrayData[arrayName] = {};
+        if (!arrayData[arrayName][Number(index)]) arrayData[arrayName][Number(index)] = {};
+        arrayData[arrayName][Number(index)][key] = el.value;
+      }
+      // Skip simple array inputs like name[0] — collected separately
+      if (!name.includes('[')) {
+        result[name] = el.value;
+      }
     });
+
+    // Convert collected array data
+    for (const [arrayName, items] of Object.entries(arrayData)) {
+      result[arrayName] = Object.values(items).filter(obj => Object.keys(obj).length > 0);
+    }
 
     const checkboxes = form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
     checkboxes.forEach(el => {
       result[el.name] = el.checked;
     });
 
+    // Collect simple array values (not nested objects)
     const arrayContainers = form.querySelectorAll<HTMLElement>('[data-name]');
     arrayContainers.forEach(container => {
       const name = container.dataset.name!;
-      const items = Array.from(container.children).filter(el => el.classList.contains('array-item') || el.tagName === 'DIV');
+      if (result[name] !== undefined) return; // Already collected via pattern matching
+      const items = Array.from(container.children).filter(el => !el.classList.contains('array-item'));
 
       if (items.length === 0) {
         result[name] = [];
         return;
       }
 
-      const isObjectArray = items[0].classList.contains('array-item');
-      if (isObjectArray) {
-        const arr: Record<string, unknown>[] = [];
-        items.forEach(item => {
-          const obj: Record<string, unknown> = {};
-          item.querySelectorAll<HTMLInputElement>('input[type="text"]').forEach(inp => {
-            const key = (inp.name.split('.').pop() || inp.name);
-            obj[key] = inp.value;
-          });
-          arr.push(obj);
-        });
-        result[name] = arr;
-      } else {
-        const arr: string[] = [];
-        items.forEach(item => {
-          const input = item.querySelector('input');
-          if (input && input.value.trim()) {
-            arr.push(input.value);
-          }
-        });
-        result[name] = arr;
-      }
+      const arr: string[] = [];
+      items.forEach(item => {
+        const input = item.querySelector('input');
+        if (input && input.value.trim()) {
+          arr.push(input.value);
+        }
+      });
+      result[name] = arr;
     });
 
     return result;

@@ -1,27 +1,43 @@
 import type { APIRoute } from 'astro';
-import { runSDK, SDKCoreJs } from 'studiocms:sdk';
+import { query, execute } from '../../../../lib/db';
 import { invalidateCache } from '../../../../lib/cms';
+import type { RowDataPacket } from 'mysql2/promise';
+
+interface PageRow extends RowDataPacket {
+  id: string;
+  contentId?: string;
+  content?: string;
+}
 
 export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug!;
 
   try {
-    const page = await runSDK(SDKCoreJs.GET.page.bySlug(slug)).catch(() => null);
+    const rows = await query<PageRow>(
+      `SELECT c.content
+       FROM StudioCMSPageData p
+       JOIN StudioCMSPageContent c ON p.id = c.contentId
+       WHERE p.slug = ? AND c.contentLang = 'en'
+       LIMIT 1`,
+      [slug],
+    );
 
-    if (!page?.defaultContent?.content) {
+    const row = rows[0];
+    if (!row?.content) {
       return new Response(JSON.stringify({}), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const data = JSON.parse(page.defaultContent.content);
+    const data = JSON.parse(row.content);
 
     return new Response(JSON.stringify(data), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
+    console.error(`[Admin GET] Failed to load "${slug}":`, err);
     return new Response(JSON.stringify({ error: 'Failed to load section' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -44,9 +60,18 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
   const data = await request.json();
 
   try {
-    const page = await runSDK(SDKCoreJs.GET.page.bySlug(slug)).catch(() => null);
+    // Get the content ID using direct SQL
+    const rows = await query<PageRow>(
+      `SELECT c.id, c.contentId
+       FROM StudioCMSPageContent c
+       JOIN StudioCMSPageData p ON p.id = c.contentId
+       WHERE p.slug = ? AND c.contentLang = 'en'
+       LIMIT 1`,
+      [slug],
+    );
 
-    if (!page?.defaultContent) {
+    const row = rows[0];
+    if (!row) {
       return new Response(
         JSON.stringify({ error: 'Section not found. Run seed script first.' }),
         {
@@ -56,13 +81,10 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
       );
     }
 
-    await runSDK(
-      SDKCoreJs.UPDATE.pageContent({
-        id: page.defaultContent.id,
-        contentId: page.id,
-        contentLang: 'en',
-        content: JSON.stringify(data),
-      }),
+    // Update directly via SQL
+    await execute(
+      `UPDATE StudioCMSPageContent SET content = ? WHERE id = ?`,
+      [JSON.stringify(data), row.id],
     );
 
     invalidateCache(slug);
@@ -72,7 +94,7 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[Admin API] Failed to save "${slug}":`, err);
+    console.error(`[Admin PUT] Failed to save "${slug}":`, err);
     return new Response(JSON.stringify({ error: 'Failed to save section' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
