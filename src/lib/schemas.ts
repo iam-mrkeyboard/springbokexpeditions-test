@@ -21,7 +21,6 @@ export const HeroSchema = z.object({
   title: z.string(),
   description: z.string(),
   backgroundImage: z.string(),
-  mapImage: z.string(),
   buttons: z.array(z.object({
     label: z.string(),
     href: z.string(),

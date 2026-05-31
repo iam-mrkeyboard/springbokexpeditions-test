@@ -30,15 +30,5 @@ const data = await getSectionData<HeroData>('section-hero', heroFallback, HeroSc
       ))}
     </div>
 
-    {data.mapImage && (
-      <div class="mt-16">
-        <img
-          src={data.mapImage}
-          alt="Tanzania map"
-          class="mx-auto max-w-full h-auto opacity-80"
-          loading="lazy"
-        />
-      </div>
-    )}
   </div>
 </section>

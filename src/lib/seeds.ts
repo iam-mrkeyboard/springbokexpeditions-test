@@ -36,7 +36,6 @@ export const heroFallback: HeroData = {
   description:
     'Immerse yourself in breathtaking landscapes, encounter majestic wildlife up close, and embark on extraordinary adventures curated for the true explorer. With expert guides and sustainable travel, every journey with Springbok Expeditions promises unforgettable moments in the heart of nature.',
   backgroundImage: '/images/hero/hero-bg.webp',
-  mapImage: '/images/hero/map.webp',
   buttons: [
     { label: 'Safari', href: '/safaris/', variant: 'primary' },
     { label: 'Destinations', href: '/destination/', variant: 'secondary' },
