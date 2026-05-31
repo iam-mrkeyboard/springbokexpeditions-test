@@ -7,9 +7,9 @@ export default defineStudioCMSConfig({
   verbose: true,
   requireEmailVerification: false,
   authConfig: {
-    enabled: true,
+    enabled: false,
     providers: {
-      usernameAndPassword: true,
+      usernameAndPassword: false,
       usernameAndPasswordConfig: {
         allowUserRegistration: false,
       },
