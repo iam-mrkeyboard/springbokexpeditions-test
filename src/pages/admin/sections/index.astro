@@ -20,9 +20,9 @@ const sections = [
     {sections.map((section) => (
       <a
         href={`/admin/sections/${section.slug}`}
-        class="bg-white rounded-lg shadow-sm border border-earth-200 p-6 hover:shadow-md hover:border-gold transition-all group"
+        class="border border-earth-600 p-6 hover:border-gold hover:bg-earth-800 transition-all group"
       >
-        <h3 class="font-serif text-lg font-bold text-earth-800 mb-1">{section.label}</h3>
+        <h3 class="font-serif text-lg font-bold text-earth-100 mb-1">{section.label}</h3>
         <span class="inline-flex items-center gap-1 text-gold text-sm mt-3 group-hover:gap-2 transition-all">
           Edit <span aria-hidden="true">&rarr;</span>
         </span>

@@ -16,17 +16,17 @@ const sections = [
 ---
 
 <AdminLayout title="Dashboard">
-  <p class="text-earth-500 mb-8">
-    Select a section below to edit its content. Changes are saved immediately and visible on the public site.
+  <p class="text-earth-400 mb-8">
+    Select a section below to edit its content.
   </p>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     {sections.map((section) => (
       <a
         href={`/admin/sections/${section.slug}`}
-        class="bg-white rounded-lg shadow-sm border border-earth-200 p-6 hover:shadow-md hover:border-gold transition-all group"
+        class="border border-earth-600 p-6 hover:border-gold hover:bg-earth-800 transition-all group"
       >
-        <h3 class="font-serif text-lg font-bold text-earth-800 group-hover:text-earth-900 mb-1">
+        <h3 class="font-serif text-lg font-bold text-earth-100 mb-1">
           {section.label}
         </h3>
         <p class="text-earth-400 text-sm font-mono">{section.slug}</p>
