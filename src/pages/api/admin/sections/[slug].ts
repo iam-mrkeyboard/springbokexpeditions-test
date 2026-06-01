@@ -1,12 +1,20 @@
 import type { APIRoute } from 'astro';
 import { query, execute } from '../../../../lib/db';
 import { invalidateCache } from '../../../../lib/cms';
+import { logger } from '../../../../lib/logger';
 import type { RowDataPacket } from 'mysql2/promise';
 
 interface PageRow extends RowDataPacket {
   id: string;
   contentId?: string;
   content?: string;
+}
+
+function errorResponse(error: string, code: string, status: number): Response {
+  return new Response(JSON.stringify({ error, code }), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
 export const GET: APIRoute = async ({ params }) => {
@@ -24,10 +32,8 @@ export const GET: APIRoute = async ({ params }) => {
 
     const row = rows[0];
     if (!row?.content) {
-      return new Response(JSON.stringify({}), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      logger.warn('AdminAPI', `Section "${slug}" not found or has no content`);
+      return errorResponse('Section not found. Run seed script first.', 'NOT_FOUND', 404);
     }
 
     const data = JSON.parse(row.content);
@@ -37,11 +43,8 @@ export const GET: APIRoute = async ({ params }) => {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[Admin GET] Failed to load "${slug}":`, err);
-    return new Response(JSON.stringify({ error: 'Failed to load section' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    logger.error('AdminAPI', `GET failed for "${slug}"`, err);
+    return errorResponse('Failed to load section', 'DB_ERROR', 500);
   }
 };
 
@@ -50,19 +53,23 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
 
   const csrfCookie = cookies.get('csrf-token');
   const csrfHeader = request.headers.get('x-csrf-token');
+
   if (!csrfCookie || !csrfHeader || csrfCookie.value !== csrfHeader) {
-    return new Response(JSON.stringify({ error: 'Invalid CSRF token' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    logger.warn('AdminAPI', `CSRF mismatch for "${slug}"`);
+    return errorResponse('Invalid or missing CSRF token. Refresh the page and try again.', 'CSRF_ERROR', 403);
   }
 
-  const data = await request.json();
+  let data: unknown;
+  try {
+    data = await request.json();
+  } catch (err) {
+    logger.error('AdminAPI', `PUT parse error for "${slug}"`, err);
+    return errorResponse('Invalid JSON in request body', 'PARSE_ERROR', 400);
+  }
 
   try {
-    // Get the content ID using direct SQL
     const rows = await query<PageRow>(
-      `SELECT c.id, c.contentId
+      `SELECT c.id
        FROM StudioCMSPageContent c
        JOIN StudioCMSPageData p ON p.id = c.contentId
        WHERE p.slug = ? AND c.contentLang = 'en'
@@ -72,32 +79,24 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
 
     const row = rows[0];
     if (!row) {
-      return new Response(
-        JSON.stringify({ error: 'Section not found. Run seed script first.' }),
-        {
-          status: 404,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
+      logger.warn('AdminAPI', `PUT target "${slug}" not found`);
+      return errorResponse('Section not found. Run seed script first.', 'NOT_FOUND', 404);
     }
 
-    // Update directly via SQL
     await execute(
       `UPDATE StudioCMSPageContent SET content = ? WHERE id = ?`,
       [JSON.stringify(data), row.id],
     );
 
     invalidateCache(slug);
+    logger.info('AdminAPI', `Saved "${slug}" successfully`);
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[Admin PUT] Failed to save "${slug}":`, err);
-    return new Response(JSON.stringify({ error: 'Failed to save section' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    logger.error('AdminAPI', `PUT failed for "${slug}"`, err);
+    return errorResponse('Failed to save section', 'DB_ERROR', 500);
   }
 };
