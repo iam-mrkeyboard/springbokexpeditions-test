@@ -85,7 +85,7 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
 
     await execute(
       `UPDATE StudioCMSPageContent SET content = ? WHERE id = ?`,
-      [JSON.stringify(data), row.id],
+      [JSON.stringify({ ...(data as Record<string, unknown>), updatedAt: new Date().toISOString() }), row.id],
     );
 
     invalidateCache(slug);
