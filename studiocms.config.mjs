@@ -4,8 +4,7 @@ import studioCMSMD from '@studiocms/md';
 
 export default defineStudioCMSConfig({
   dbStartPage: false,
-  verbose: true,
-  requireEmailVerification: false,
+  verbose: false,
   authConfig: {
     enabled: false,
     providers: {
@@ -17,7 +16,16 @@ export default defineStudioCMSConfig({
   },
   db: {
     dialect: 'mysql',
-    pool: { min: 0, max: 5, idleTimeoutMillis: 30000 },
+    // cPanel shared hosting caps max_user_connections around 10.
+    // StudioCMS SDK middleware runs SDK queries on every request,
+    // so we cap its pool to 1 to leave headroom for our own db.ts pool.
+    pool: { min: 0, max: 1, idleTimeoutMillis: 30000 },
+  },
+  features: {
+    dashboardConfig: {
+      // Skip GET.latestVersion() DB query on every request.
+      versionCheck: false,
+    },
   },
   plugins: [studioCMSHTML(), studioCMSMD()],
 });
