@@ -17,6 +17,7 @@ export default defineStudioCMSConfig({
   },
   db: {
     dialect: 'mysql',
+    pool: { min: 0, max: 5, idleTimeoutMillis: 30000 },
   },
   plugins: [studioCMSHTML(), studioCMSMD()],
 });
