@@ -2,6 +2,8 @@ import mysql from 'mysql2/promise';
 import type { Pool, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { logger } from './logger';
 
+const POOL_LIMIT = Number(process.env.CMS_MYSQL_POOL_LIMIT) || 2;
+
 let pool: Pool | null = null;
 
 export function getPool(): Pool {
@@ -13,7 +15,7 @@ export function getPool(): Pool {
       password: process.env.CMS_MYSQL_PASSWORD || '',
       database: process.env.CMS_MYSQL_DATABASE || 'springbok',
       waitForConnections: true,
-      connectionLimit: 10,
+      connectionLimit: POOL_LIMIT,
       queueLimit: 0,
       charset: 'utf8mb4',
     });
