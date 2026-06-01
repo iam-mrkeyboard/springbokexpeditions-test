@@ -1,0 +1,54 @@
+---
+interface Props {
+  position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+}
+
+const { position = 'bottom-right' } = Astro.props;
+
+const positionClass = {
+  'bottom-right': 'bottom-4 right-4',
+  'bottom-left': 'bottom-4 left-4',
+  'top-right': 'top-4 right-4',
+  'top-left': 'top-4 left-4',
+}[position];
+---
+
+<div id="toast-container" class={`fixed ${positionClass} z-50 space-y-2 pointer-events-none`} aria-live="polite" aria-atomic="true"></div>
+
+<script is:inline>
+  (function () {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const ICONS = {
+      success: '\u2713',
+      error: '\u2715',
+      info: '\u2139',
+    };
+
+    const COLORS = {
+      success: 'bg-green-600 border-green-500 text-white',
+      error: 'bg-red-600 border-red-500 text-white',
+      info: 'bg-earth-700 border-earth-600 text-earth-100',
+    };
+
+    window.showToast = function (message, type) {
+      const t = (type && COLORS[type]) ? type : 'info';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg border ${COLORS[t]} min-w-[260px] max-w-md transform transition-all duration-200 translate-y-2 opacity-0`;
+      el.setAttribute('role', 'status');
+      el.innerHTML = `<span class="text-lg leading-none">${ICONS[t]}</span><span class="text-sm flex-1"></span><button type="button" class="text-current opacity-70 hover:opacity-100 text-lg leading-none" aria-label="Dismiss">\u00d7</button>`;
+      el.querySelector('span.flex-1').textContent = message;
+
+      const dismiss = () => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 200);
+      };
+
+      el.querySelector('button').addEventListener('click', dismiss);
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(dismiss, 4500);
+    };
+  })();
+</script>
