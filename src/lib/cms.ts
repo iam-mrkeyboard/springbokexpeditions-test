@@ -1,4 +1,5 @@
 import { query } from './db';
+import { logger } from './logger';
 import type { ZodType } from 'zod';
 import type { RowDataPacket } from 'mysql2/promise';
 
@@ -6,40 +7,19 @@ interface ContentRow extends RowDataPacket {
   content: string;
 }
 
-const cache = new Map<string, { data: unknown; timestamp: number }>();
-const CACHE_TTL = 60_000;
-
-function getCached<T>(key: string): T | null {
-  const entry = cache.get(key);
-  if (entry && Date.now() - entry.timestamp < CACHE_TTL) {
-    return entry.data as T;
-  }
-  return null;
-}
-
-function setCache(key: string, data: unknown): void {
-  cache.set(key, { data, timestamp: Date.now() });
-}
-
-export function invalidateCache(slug: string): void {
-  cache.delete(slug);
+export function invalidateCache(_slug: string): void {
+  /* Cache removed — reads are direct SQL */
 }
 
 export function clearAllCache(): void {
-  cache.clear();
+  /* Cache removed — reads are direct SQL */
 }
 
 export async function getSectionData<T>(
   slug: string,
   fallback: T,
   schema?: ZodType<T>,
-  skipCache = false,
 ): Promise<T> {
-  if (!skipCache) {
-    const cached = getCached<T>(slug);
-    if (cached !== null) return cached;
-  }
-
   try {
     const rows = await query<ContentRow>(
       `SELECT c.content
@@ -52,30 +32,30 @@ export async function getSectionData<T>(
 
     const row = rows[0];
     if (!row?.content) {
-      setCache(slug, fallback);
+      logger.warn('CMS', `Section "${slug}" has no content, using fallback`);
       return fallback;
     }
 
-    const parsed = JSON.parse(row.content);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(row.content);
+    } catch {
+      logger.error('CMS', `Section "${slug}" has invalid JSON content, using fallback`);
+      return fallback;
+    }
 
     if (schema) {
       const validated = schema.safeParse(parsed);
-      if (validated.success) {
-        setCache(slug, validated.data);
-        return validated.data;
+      if (!validated.success) {
+        logger.warn('CMS', `Schema validation failed for "${slug}"`, validated.error?.issues ?? validated.error);
+        return fallback;
       }
-      console.warn(
-        `[CMS] Schema validation failed for "${slug}"`,
-        validated.error?.issues ?? validated.error,
-      );
-      setCache(slug, fallback);
-      return fallback;
+      return validated.data;
     }
 
-    setCache(slug, parsed as T);
     return parsed as T;
   } catch (err) {
-    console.warn(`[CMS] Failed to fetch section "${slug}", using fallback`, err);
+    logger.error('CMS', `Failed to fetch section "${slug}", using fallback`, err);
     return fallback;
   }
 }
