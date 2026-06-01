@@ -7,11 +7,6 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const url = new URL(request.url);
 
   try {
-    if (url.pathname.startsWith('/studiocms_api/')) {
-      logger.debug('Middleware', `Blocked StudioCMS API route`, url.pathname);
-      return new Response(null, { status: 404 });
-    }
-
     const response = await next();
 
     const elapsed = Date.now() - start;
