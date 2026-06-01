@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "migrate": "studiocms migrate",
-    "studiocms": "studiocms"
+    "studiocms": "studiocms",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
@@ -18,6 +19,7 @@
     "@studiocms/html": "0.3.0",
     "@studiocms/md": "0.3.0",
     "@tailwindcss/vite": "^4.3.0",
+    "@withstudiocms/sdk": "^0.3.0",
     "astro": "^5.0.0",
     "mysql2": "^3.11.0",
     "studiocms": "^0.4.4",
