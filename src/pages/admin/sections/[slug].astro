@@ -42,7 +42,19 @@ const sectionName = sectionNames[slug] || slug;
     </div>
   </form>
 
-  <div id="error-container" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded"></div>
+  <div id="error-container" class="hidden" role="alert">
+    <div class="bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p id="error-message" class="font-medium"></p>
+          <p id="error-detail" class="text-sm mt-1 text-red-600"></p>
+        </div>
+        <button id="retry-btn" class="hidden px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded text-sm font-medium transition-colors">
+          Retry
+        </button>
+      </div>
+    </div>
+  </div>
 </AdminLayout>
 
 <script>
@@ -54,10 +66,45 @@ const sectionName = sectionNames[slug] || slug;
     const formEl = document.getElementById('sectionForm')!;
     const container = document.getElementById('fields-container')!;
     const errorEl = document.getElementById('error-container')!;
+    const errorMsg = document.getElementById('error-message')!;
+    const errorDetail = document.getElementById('error-detail')!;
+    const retryBtn = document.getElementById('retry-btn')!;
+
+    errorEl.classList.add('hidden');
+    loadingEl.classList.remove('hidden');
 
     try {
       const res = await fetch(`/api/admin/sections/${slug}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const code = body.code || 'UNKNOWN';
+        const message = body.error || `HTTP ${res.status}`;
+
+        let userMessage: string;
+        let detail: string;
+
+        switch (code) {
+          case 'NOT_FOUND':
+            userMessage = 'Section not found';
+            detail = 'Run the seed script first to populate homepage content.';
+            break;
+          case 'DB_ERROR':
+            userMessage = 'Database error';
+            detail = 'Could not load section data. Check server logs for details.';
+            break;
+          case 'CSRF_ERROR':
+            userMessage = 'Session expired';
+            detail = 'Refresh the page to get a new session token.';
+            break;
+          default:
+            userMessage = 'Failed to load section';
+            detail = message;
+        }
+
+        showError(userMessage, detail, true);
+        return;
+      }
 
       const data = await res.json();
 
@@ -80,12 +127,28 @@ const sectionName = sectionNames[slug] || slug;
       loadingEl.classList.add('hidden');
       formEl.classList.remove('hidden');
     } catch (err) {
-      console.error('Failed to load section:', err);
-      loadingEl.textContent = 'Failed to load section data. The database may not be configured yet.';
-      errorEl.classList.remove('hidden');
-      errorEl.textContent = String(err);
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      showError('Network error', `Could not reach the server: ${message}`, true);
     }
   }
+
+  function showError(title: string, detail: string, showRetry: boolean) {
+    const loadingEl = document.getElementById('loading')!;
+    const formEl = document.getElementById('sectionForm')!;
+    const errorEl = document.getElementById('error-container')!;
+    const errorMsg = document.getElementById('error-message')!;
+    const errorDetail = document.getElementById('error-detail')!;
+    const retryBtn = document.getElementById('retry-btn')!;
+
+    loadingEl.classList.add('hidden');
+    formEl.classList.add('hidden');
+    errorEl.classList.remove('hidden');
+    errorMsg.textContent = title;
+    errorDetail.textContent = detail;
+    retryBtn.classList.toggle('hidden', !showRetry);
+  }
+
+  document.getElementById('retry-btn')?.addEventListener('click', loadSection);
 
   function buildTextField(name: string, label: string, value: string): HTMLElement {
     const safeValue = escapeHtml(value ?? '');
