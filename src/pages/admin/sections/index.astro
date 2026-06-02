@@ -1,32 +1,130 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
-const sections = [
-  { slug: 'section-nav', label: 'Navigation Bar' },
-  { slug: 'section-hero', label: 'Hero Section' },
-  { slug: 'section-services', label: 'Services' },
-  { slug: 'section-discover', label: 'Discover Tanzania' },
-  { slug: 'section-features', label: 'Feature Cards' },
-  { slug: 'section-destinations', label: 'Destinations' },
-  { slug: 'section-packages', label: 'Safari Packages' },
-  { slug: 'section-why-us', label: 'Why Choose Us' },
-  { slug: 'section-faq', label: 'FAQ' },
-  { slug: 'section-footer', label: 'Footer' },
+type IconKey =
+  | 'navigation'
+  | 'hero'
+  | 'services'
+  | 'discover'
+  | 'features'
+  | 'destinations'
+  | 'packages'
+  | 'why-us'
+  | 'faq'
+  | 'footer';
+
+interface SectionDef {
+  slug: string;
+  label: string;
+  group: 'Header & Hero' | 'Content' | 'Footer';
+  icon: IconKey;
+}
+
+const sections: SectionDef[] = [
+  { slug: 'section-nav', label: 'Navigation Bar', group: 'Header & Hero', icon: 'navigation' },
+  { slug: 'section-hero', label: 'Hero Section', group: 'Header & Hero', icon: 'hero' },
+  { slug: 'section-services', label: 'Services', group: 'Content', icon: 'services' },
+  { slug: 'section-discover', label: 'Discover Tanzania', group: 'Content', icon: 'discover' },
+  { slug: 'section-features', label: 'Feature Cards', group: 'Content', icon: 'features' },
+  { slug: 'section-destinations', label: 'Destinations', group: 'Content', icon: 'destinations' },
+  { slug: 'section-packages', label: 'Safari Packages', group: 'Content', icon: 'packages' },
+  { slug: 'section-why-us', label: 'Why Choose Us', group: 'Content', icon: 'why-us' },
+  { slug: 'section-faq', label: 'FAQ', group: 'Content', icon: 'faq' },
+  { slug: 'section-footer', label: 'Footer', group: 'Footer', icon: 'footer' },
 ];
+
+const groupOrder: SectionDef['group'][] = ['Header & Hero', 'Content', 'Footer'];
+const grouped = groupOrder.map((g) => ({ group: g, items: sections.filter((s) => s.group === g) }));
+
+const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
 ---
 
-<AdminLayout title="Sections">
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {sections.map((section) => (
-      <a
-        href={`/admin/sections/${section.slug}`}
-        class="border border-earth-600 p-6 hover:border-gold hover:bg-earth-800 transition-all group"
-      >
-        <h3 class="font-serif text-lg font-bold text-earth-100 mb-1">{section.label}</h3>
-        <span class="inline-flex items-center gap-1 text-gold text-sm mt-3 group-hover:gap-2 transition-all">
-          Edit <span aria-hidden="true">&rarr;</span>
-        </span>
-      </a>
+<AdminLayout
+  title="All Sections"
+  breadcrumbs={[
+    { label: 'Dashboard', href: '/admin' },
+    { label: 'Sections' },
+  ]}
+>
+  <p class="text-earth-400 mb-6 text-sm">
+    Master list of all editable homepage sections. Sections without an edit timestamp have never been changed from their default.
+  </p>
+
+  <div class="space-y-6" data-sections>
+    {grouped.map(({ group, items }) => (
+      <section class="bg-earth-800/40 border border-earth-700 rounded">
+        <header class="px-4 py-3 border-b border-earth-700 flex items-center justify-between">
+          <h2 class="font-serif text-sm font-semibold uppercase tracking-wider text-earth-300">{group}</h2>
+          <span class="text-xs text-earth-500">{items.length} {items.length === 1 ? 'section' : 'sections'}</span>
+        </header>
+        <ul class="divide-y divide-earth-700" role="list">
+          {items.map((section) => (
+            <li>
+              <a
+                href={`/admin/sections/${section.slug}`}
+                class="group flex items-center gap-4 px-4 py-3 hover:bg-earth-800/80 transition-colors"
+                data-section-slug={section.slug}
+              >
+                <span class="w-8 h-8 flex items-center justify-center bg-earth-800 group-hover:bg-earth-700 rounded text-gold">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {section.icon === 'navigation' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />}
+                    {section.icon === 'hero' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z" />}
+                    {section.icon === 'services' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />}
+                    {section.icon === 'discover' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7l9-4 9 4M5 10v10h14V10" />}
+                    {section.icon === 'features' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h4a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h4a2 2 0 012 2v2a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2z" />}
+                    {section.icon === 'destinations' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />}
+                    {section.icon === 'packages' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />}
+                    {section.icon === 'why-us' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />}
+                    {section.icon === 'faq' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />}
+                    {section.icon === 'footer' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13h16M4 17h16M4 21h16" />}
+                  </svg>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <p class="font-serif text-sm font-bold text-earth-100 truncate">{section.label}</p>
+                  <p class="text-xs font-mono text-earth-500 truncate">{section.slug}</p>
+                </div>
+                <p class="hidden sm:block text-xs text-earth-500" data-last-edited={section.slug}>&nbsp;</p>
+                <span class="text-gold opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     ))}
   </div>
 </AdminLayout>
+
+<script is:inline define:vars={{ csrfToken }}>
+  (function () {
+    function formatRelative(iso) {
+      if (!iso) return 'Never edited';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Never edited';
+      const diff = Date.now() - d.getTime();
+      const min = 60_000, hr = 3_600_000, day = 86_400_000;
+      if (diff < min) return 'just now';
+      if (diff < hr) return Math.floor(diff / min) + 'm ago';
+      if (diff < day) return Math.floor(diff / hr) + 'h ago';
+      if (diff < 30 * day) return Math.floor(diff / day) + 'd ago';
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function loadAndSort() {
+      try {
+        const res = await fetch('/api/admin/sections/_meta', { headers: { 'x-csrf-token': csrfToken } });
+        if (!res.ok) return;
+        const body = await res.json();
+        const sections = body.sections || [];
+        sections.forEach((s) => {
+          const cell = document.querySelector('[data-last-edited="' + s.slug + '"]');
+          if (cell) {
+            cell.textContent = s.lastEdited ? 'Edited ' + formatRelative(s.lastEdited) : 'Never edited';
+          }
+        });
+      } catch (err) {
+        console.warn('Failed to load section metadata', err);
+      }
+    }
+    loadAndSort();
+  })();
+</script>
