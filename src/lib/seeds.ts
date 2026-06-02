@@ -18,6 +18,8 @@ import type {
   WhoWeAreData,
   WhyTravelData,
   AdventuresData,
+  ContactInfoData,
+  ContactFormData,
 } from './schemas';
 
 // ── Navigation ──
@@ -700,6 +702,33 @@ export const ctaAboutFallback: CtaData = {
   buttonHref: '/contact/',
 };
 
+// ── Contact hero fallback ──
+export const heroContactFallback: HeroData = {
+  subtitle: 'Need Help?',
+  title: 'Get in Touch',
+  description: "We'd love to hear from you! Whether you have questions about our tours, need assistance planning your trip, or simply want to say hello, feel free to reach out.",
+  backgroundImage: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/RT-01.png',
+  buttons: [],
+};
+
+// ── Contact ContactInfo fallback (3 blocks) ──
+export const contactInfoContactFallback: ContactInfoData = {
+  blocks: [
+    { title: 'Locations',  lines: ['SpringBok Expeditions,', 'Arusha, Tanzania'] },
+    { title: 'Email Us',   lines: ['info@springbokexpeditions.com'] },
+    { title: 'Call Us',    lines: ['+255 784 136 616'] },
+  ],
+};
+
+// ── Contact ContactForm fallback ──
+export const contactFormContactFallback: ContactFormData = {
+  subtitle: 'Send a Message',
+  title: 'How can we help?',
+  description: 'Fill out the form below and our team will get back to you within 24 hours.',
+  submitLabel: 'Submit',
+  successMessage: 'Thanks! We\u2019ll be in touch shortly.',
+};
+
 // ── Fallback dispatchers ──
 export function getHeroFallback(page: string): HeroData {
   switch (page) {
@@ -707,6 +736,7 @@ export function getHeroFallback(page: string): HeroData {
     case 'destination': return heroDestinationFallback;
     case 'zanzibar':    return heroZanzibarFallback;
     case 'about':       return heroAboutFallback;
+    case 'contact':     return heroContactFallback;
     default:            return heroFallback;
   }
 }
@@ -791,6 +821,22 @@ export function getAdventuresFallback(page: string): AdventuresData {
     subtitle: '',
     title: '',
     items: [],
+  };
+}
+
+export function getContactInfoFallback(page: string): ContactInfoData {
+  return page === 'contact' ? contactInfoContactFallback : {
+    blocks: [],
+  };
+}
+
+export function getContactFormFallback(page: string): ContactFormData {
+  return page === 'contact' ? contactFormContactFallback : {
+    subtitle: '',
+    title: '',
+    description: '',
+    submitLabel: 'Submit',
+    successMessage: 'Thanks!',
   };
 }
 

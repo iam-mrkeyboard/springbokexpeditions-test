@@ -235,3 +235,22 @@ export const AdventuresSchema = z.object({
   })),
 });
 export type AdventuresData = z.infer<typeof AdventuresSchema>;
+
+// ── Contact Info (3-up info blocks) ──
+export const ContactInfoSchema = z.object({
+  blocks: z.array(z.object({
+    title: z.string(),
+    lines: z.array(z.string()),
+  })),
+});
+export type ContactInfoData = z.infer<typeof ContactInfoSchema>;
+
+// ── Contact Form (form fields schema) ──
+export const ContactFormSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string(),
+  submitLabel: z.string(),
+  successMessage: z.string(),
+});
+export type ContactFormData = z.infer<typeof ContactFormSchema>;

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import Toast from '../components/admin/Toast.astro';
 
 interface Props {
   title: string;
@@ -27,5 +28,6 @@ const { title, description } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <Toast />
   </body>
 </html>
