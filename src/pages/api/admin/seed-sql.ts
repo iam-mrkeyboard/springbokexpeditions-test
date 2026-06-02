@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { query, execute } from '../../../lib/db';
 import { logger } from '../../../lib/logger';
 import { PAGE_REGISTRY } from '../../../lib/pages';
-import { allSeeds, type SectionSlug } from '../../../lib/seeds';
+import { allSeeds, pageSeeds, type SectionSlug } from '../../../lib/seeds';
 import crypto from 'node:crypto';
 import type { RowDataPacket } from 'mysql2/promise';
 
@@ -16,6 +16,61 @@ interface ContentIdRow extends RowDataPacket {
 }
 
 const SEED_AUTH_KEY = 'seed-springbok-2025';
+
+async function seedSection(pageKey: string, slug: string, data: unknown): Promise<string> {
+  const existing = await query<IdRow>(
+    'SELECT id, page FROM StudioCMSPageData WHERE page = ? AND slug = ? LIMIT 1',
+    [pageKey, slug],
+  );
+
+  if (existing.length > 0) {
+    const pageId = existing[0].id;
+    const existingContent = await query<ContentIdRow>(
+      'SELECT id FROM StudioCMSPageContent WHERE contentId = ? AND contentLang = ? LIMIT 1',
+      [pageId, 'en'],
+    );
+
+    if (existingContent.length > 0) {
+      await execute(
+        'UPDATE StudioCMSPageContent SET content = ? WHERE id = ?',
+        [JSON.stringify(data), existingContent[0].id],
+      );
+    } else {
+      const contentId = crypto.randomUUID();
+      await execute(
+        'INSERT INTO StudioCMSPageContent (id, contentId, contentLang, content) VALUES (?, ?, ?, ?)',
+        [contentId, pageId, 'en', JSON.stringify(data)],
+      );
+    }
+
+    await execute(
+      'UPDATE StudioCMSPageData SET updatedAt = ? WHERE id = ?',
+      [new Date().toISOString(), pageId],
+    );
+    return 'updated';
+  }
+
+  const pageId = crypto.randomUUID();
+  const contentId = crypto.randomUUID();
+  const now = new Date().toISOString();
+
+  await execute(
+    `INSERT INTO StudioCMSPageData
+     (id, package, title, description, slug, page, contentLang, showOnNav, draft,
+      showAuthor, showContributors, categories, tags, authorId, contributorIds,
+      augments, publishedAt, updatedAt)
+     VALUES (?, 'studiocms', ?, '', ?, ?, 'en', 0, 0, 0, 0, '[]', '[]',
+             'system', '[]', '[]', ?, ?)`,
+    [pageId, slug, slug, pageKey, now, now],
+  );
+
+  await execute(
+    'INSERT INTO StudioCMSPageContent (id, contentId, contentLang, content) VALUES (?, ?, ?, ?)',
+    [contentId, pageId, 'en', JSON.stringify(data)],
+  );
+
+  return 'created';
+}
 
 async function ensurePagePlaceholder(key: string, label: string, inNav: boolean): Promise<string> {
   const slug = `page-${key}`;
@@ -94,69 +149,25 @@ export const POST: APIRoute = async ({ request }) => {
   for (const [slug, data] of Object.entries(allSeeds)) {
     const sectionKey = slug as SectionSlug;
     try {
-      const existing = await query<IdRow>(
-        'SELECT id, page FROM StudioCMSPageData WHERE slug = ? LIMIT 1',
-        [slug],
-      );
-
-      if (existing.length > 0) {
-        const pageId = existing[0].id;
-        if (existing[0].page !== 'home') {
-          await execute(
-            'UPDATE StudioCMSPageData SET page = ? WHERE id = ?',
-            ['home', pageId],
-          );
-        }
-        const existingContent = await query<ContentIdRow>(
-          'SELECT id FROM StudioCMSPageContent WHERE contentId = ? AND contentLang = ? LIMIT 1',
-          [pageId, 'en'],
-        );
-
-        if (existingContent.length > 0) {
-          await execute(
-            'UPDATE StudioCMSPageContent SET content = ? WHERE id = ?',
-            [JSON.stringify(data), existingContent[0].id],
-          );
-          results.push(`${sectionKey}: updated`);
-        } else {
-          const contentId = crypto.randomUUID();
-          await execute(
-            'INSERT INTO StudioCMSPageContent (id, contentId, contentLang, content) VALUES (?, ?, ?, ?)',
-            [contentId, pageId, 'en', JSON.stringify(data)],
-          );
-          results.push(`${sectionKey}: created content row`);
-        }
-
-        await execute(
-          'UPDATE StudioCMSPageData SET updatedAt = ? WHERE id = ?',
-          [new Date().toISOString(), pageId],
-        );
-      } else {
-        const pageId = crypto.randomUUID();
-        const contentId = crypto.randomUUID();
-        const now = new Date().toISOString();
-
-        await execute(
-          `INSERT INTO StudioCMSPageData
-           (id, package, title, description, slug, page, contentLang, showOnNav, draft,
-            showAuthor, showContributors, categories, tags, authorId, contributorIds,
-            augments, publishedAt, updatedAt)
-           VALUES (?, 'studiocms', ?, '', ?, 'home', 'en', 0, 0, 0, 0, '[]', '[]',
-                   'system', '[]', '[]', ?, ?)`,
-          [pageId, slug, slug, now, now],
-        );
-
-        await execute(
-          'INSERT INTO StudioCMSPageContent (id, contentId, contentLang, content) VALUES (?, ?, ?, ?)',
-          [contentId, pageId, 'en', JSON.stringify(data)],
-        );
-
-        results.push(`${sectionKey}: created`);
-      }
+      const action = await seedSection('home', slug, data);
+      results.push(`${sectionKey}: ${action}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       logger.error('SeedSQL', `Failed for "${sectionKey}"`, err);
       results.push(`${sectionKey}: error - ${msg}`);
+    }
+  }
+
+  for (const [pageKey, sections] of Object.entries(pageSeeds)) {
+    for (const [slug, data] of Object.entries(sections)) {
+      try {
+        const action = await seedSection(pageKey, slug, data);
+        results.push(`${slug}[${pageKey}]: ${action}`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        logger.error('SeedSQL', `Failed for "${slug}" on page "${pageKey}"`, err);
+        results.push(`${slug}[${pageKey}]: error - ${msg}`);
+      }
     }
   }
 

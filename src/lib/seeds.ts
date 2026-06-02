@@ -856,3 +856,43 @@ export const allSeeds = {
 } as const;
 
 export type SectionSlug = keyof typeof allSeeds;
+
+// ── Per-page section seeds (5 new pages) ──
+// Each page's content sections, ready to be written to StudioCMSPageData
+// with the corresponding page key. Shared sections (section-nav,
+// section-footer) stay on page='home' so the Layout component picks
+// them up for every public page.
+export const pageSeeds: Record<string, Record<string, unknown>> = {
+  safaris: {
+    'section-hero':    heroSafarisFallback,
+    'section-packages': packagesSafarisFallback,
+    'section-cta':     ctaSafarisFallback,
+  },
+  destination: {
+    'section-hero':        heroDestinationFallback,
+    'section-destinations': destinationsDestinationFallback,
+    'section-cta':         ctaDestinationFallback,
+  },
+  zanzibar: {
+    'section-hero':             heroZanzibarFallback,
+    'section-why-visit':        whyVisitZanzibarFallback,
+    'section-gallery':          galleryZanzibarFallback,
+    'section-itinerary':        itineraryZanzibarFallback,
+    'section-best-time':        bestTimeZanzibarFallback,
+    'section-package-includes': packageIncludesZanzibarFallback,
+    'section-cta':              ctaZanzibarFallback,
+  },
+  about: {
+    'section-hero':      heroAboutFallback,
+    'section-who-we-are': whoWeAreAboutFallback,
+    'section-gallery':   galleryAboutFallback,
+    'section-why-travel': whyTravelAboutFallback,
+    'section-adventures': adventuresAboutFallback,
+    'section-cta':       ctaAboutFallback,
+  },
+  contact: {
+    'section-hero':         heroContactFallback,
+    'section-contact-info': contactInfoContactFallback,
+    'section-contact-form': contactFormContactFallback,
+  },
+};
