@@ -68,10 +68,16 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (!(await indexExists(tableName, 'idx_studio_page_slug'))) {
-      await execute(
-        `CREATE INDEX idx_studio_page_slug ON ${tableName} (page, slug)`,
-      );
-      results.push('added index: idx_studio_page_slug');
+      try {
+        await execute(
+          `CREATE INDEX idx_studio_page_slug ON ${tableName} (page, slug(191))`,
+        );
+        results.push('added index: idx_studio_page_slug');
+      } catch (idxErr) {
+        const msg = idxErr instanceof Error ? idxErr.message : String(idxErr);
+        results.push(`index idx_studio_page_slug: failed (${msg}) - non-fatal, continuing`);
+        logger.warn('Migrate', `Index creation failed (non-fatal): ${msg}`);
+      }
     } else {
       results.push('index idx_studio_page_slug: already exists (skipped)');
     }
