@@ -205,3 +205,33 @@ export const PackageIncludesSchema = z.object({
   items: z.array(z.string()),
 });
 export type PackageIncludesData = z.infer<typeof PackageIncludesSchema>;
+
+// ── Who We Are (text + image block) ──
+export const WhoWeAreSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  paragraphs: z.array(z.string()),
+  imageUrl: z.string(),
+  imageAlt: z.string(),
+});
+export type WhoWeAreData = z.infer<typeof WhoWeAreSchema>;
+
+// ── Why Travel With Us (bulleted checklist) ──
+export const WhyTravelSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  points: z.array(z.string()),
+});
+export type WhyTravelData = z.infer<typeof WhyTravelSchema>;
+
+// ── Adventures (icon-tile grid) ──
+export const AdventuresSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  items: z.array(z.object({
+    icon: z.string(),
+    name: z.string(),
+    description: z.string(),
+  })),
+});
+export type AdventuresData = z.infer<typeof AdventuresSchema>;

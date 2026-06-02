@@ -1,0 +1,40 @@
+---
+import { getSectionData } from '../lib/cms';
+import { AdventuresSchema } from '../lib/schemas';
+import { getAdventuresFallback } from '../lib/seeds';
+import type { AdventuresData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<AdventuresData>('section-adventures', getAdventuresFallback(page), AdventuresSchema, page);
+---
+
+{data.items.length > 0 && (
+  <section class="bg-earth-50">
+    <div class="section-padding">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+          {data.subtitle && <p class="section-subtitle">{data.subtitle}</p>}
+          <h2 class="section-title">{data.title}</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {data.items.map((item) => (
+            <div class="group text-center p-6 bg-white rounded-xl border border-earth-100 shadow-sm hover:shadow-md hover:border-gold/30 hover:-translate-y-1 transition-all">
+              <div
+                class="text-5xl mb-3 inline-block transform group-hover:scale-110 transition-transform"
+                aria-hidden="true"
+              >
+                {item.icon}
+              </div>
+              <h3 class="font-serif text-lg font-bold text-earth-900 mb-2">{item.name}</h3>
+              <p class="text-earth-600 text-sm leading-relaxed">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+)}

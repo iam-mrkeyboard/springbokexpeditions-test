@@ -15,6 +15,9 @@ import type {
   ItineraryData,
   BestTimeData,
   PackageIncludesData,
+  WhoWeAreData,
+  WhyTravelData,
+  AdventuresData,
 } from './schemas';
 
 // ── Navigation ──
@@ -628,12 +631,82 @@ export const packageIncludesZanzibarFallback: PackageIncludesData = {
   ],
 };
 
+// ── About hero fallback ──
+export const heroAboutFallback: HeroData = {
+  subtitle: 'SpringBokExpeditions',
+  title: 'About',
+  description: 'At SpringBok Expeditions, we are more than just a travel company — we are passionate storytellers of Tanzania\u2019s breathtaking landscapes, rich cultures, and unforgettable wildlife encounters.',
+  backgroundImage: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/v-01-02.jpg',
+  buttons: [],
+};
+
+// ── About WhoWeAre fallback ──
+export const whoWeAreAboutFallback: WhoWeAreData = {
+  subtitle: 'SpringBokExpeditions',
+  title: 'Who We Are',
+  paragraphs: [
+    'We are a locally owned and operated tour company, committed to responsible tourism that benefits local communities and conserves the natural beauty of Tanzania. Our team of expert guides, travel planners, and hospitality professionals ensures that every journey is seamless, exciting, and deeply enriching.',
+  ],
+  imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/pexels-photo-30629757-30629757-scaled.jpg',
+  imageAlt: 'A dramatic scene of wildebeest crossing a river during migration in the Serengeti',
+};
+
+// ── About Gallery fallback (2 extra images) ──
+export const galleryAboutFallback: GalleryData = {
+  subtitle: '',
+  title: '',
+  images: [
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/pexels-photo-30629757-30629757-scaled.jpg',
+      imageAlt: 'Wildebeest crossing a river during the Great Migration in the Serengeti',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/pexels-photo-30629333-30629333-scaled.jpg',
+      imageAlt: 'Close-up view of green vervet monkeys grooming each other in Tarangire National Park',
+    },
+  ],
+};
+
+// ── About WhyTravel fallback ──
+export const whyTravelAboutFallback: WhyTravelData = {
+  subtitle: 'SpringBokExpeditions',
+  title: 'Why Travel With Us?',
+  points: [
+    'Expertly Curated Safaris – Whether it\u2019s the Great Migration in the Serengeti, the majestic Ngorongoro Crater, or trekking Mount Kilimanjaro, we provide tailor-made experiences that match your travel style.',
+    'Local Expertise – Our guides are highly knowledgeable about Tanzania\u2019s wildlife, history, and hidden gems.',
+    'Sustainable & Ethical Travel – We support local communities and conservation efforts, ensuring responsible tourism.',
+    'Personalized Service – Whether you prefer luxury lodges or off-the-grid adventures, we design trips that suit your budget and preferences.',
+  ],
+};
+
+// ── About Adventures fallback ──
+export const adventuresAboutFallback: AdventuresData = {
+  subtitle: 'SpringBokExpeditions',
+  title: 'Our Adventures',
+  items: [
+    { icon: '🌍', name: 'Wildlife Safaris', description: 'Witness Africa\u2019s iconic Big Five in their natural habitat.' },
+    { icon: '🏔', name: 'Mountain Treks', description: 'Conquer the peaks of Kilimanjaro and Meru.' },
+    { icon: '🏝', name: 'Zanzibar Getaways', description: 'Relax on white-sand beaches with crystal-clear waters.' },
+    { icon: '🦁', name: 'Cultural Tours', description: 'Experience the traditions of the Maasai, Hadzabe, and other indigenous communities.' },
+  ],
+};
+
+// ── About CTA fallback ──
+export const ctaAboutFallback: CtaData = {
+  eyebrowImageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/Springbokexpeditions-White-1024x722.png',
+  title: 'Let\u2019s start planning!',
+  subtitle: 'Join us for the journey of a lifetime.',
+  buttonLabel: 'Contact us today',
+  buttonHref: '/contact/',
+};
+
 // ── Fallback dispatchers ──
 export function getHeroFallback(page: string): HeroData {
   switch (page) {
     case 'safaris':     return heroSafarisFallback;
     case 'destination': return heroDestinationFallback;
     case 'zanzibar':    return heroZanzibarFallback;
+    case 'about':       return heroAboutFallback;
     default:            return heroFallback;
   }
 }
@@ -651,6 +724,7 @@ export function getCtaFallback(page: string): CtaData {
     case 'safaris':     return ctaSafarisFallback;
     case 'destination': return ctaDestinationFallback;
     case 'zanzibar':    return ctaZanzibarFallback;
+    case 'about':       return ctaAboutFallback;
     default:            return ctaFallback;
   }
 }
@@ -665,9 +739,9 @@ export function getWhyVisitFallback(page: string): WhyVisitData {
 }
 
 export function getGalleryFallback(page: string): GalleryData {
-  return page === 'zanzibar' ? galleryZanzibarFallback : {
-    images: [],
-  };
+  if (page === 'zanzibar') return galleryZanzibarFallback;
+  if (page === 'about')    return galleryAboutFallback;
+  return { images: [] };
 }
 
 export function getItineraryFallback(page: string): ItineraryData {
@@ -688,6 +762,32 @@ export function getBestTimeFallback(page: string): BestTimeData {
 
 export function getPackageIncludesFallback(page: string): PackageIncludesData {
   return page === 'zanzibar' ? packageIncludesZanzibarFallback : {
+    subtitle: '',
+    title: '',
+    items: [],
+  };
+}
+
+export function getWhoWeAreFallback(page: string): WhoWeAreData {
+  return page === 'about' ? whoWeAreAboutFallback : {
+    subtitle: '',
+    title: '',
+    paragraphs: [],
+    imageUrl: '',
+    imageAlt: '',
+  };
+}
+
+export function getWhyTravelFallback(page: string): WhyTravelData {
+  return page === 'about' ? whyTravelAboutFallback : {
+    subtitle: '',
+    title: '',
+    points: [],
+  };
+}
+
+export function getAdventuresFallback(page: string): AdventuresData {
+  return page === 'about' ? adventuresAboutFallback : {
     subtitle: '',
     title: '',
     items: [],
