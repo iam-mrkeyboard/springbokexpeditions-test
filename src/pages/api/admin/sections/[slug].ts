@@ -10,6 +10,11 @@ interface PageRow extends RowDataPacket {
   content?: string;
 }
 
+interface MetaRow extends RowDataPacket {
+  slug: string;
+  content: string | null;
+}
+
 function errorResponse(error: string, code: string, status: number): Response {
   return new Response(JSON.stringify({ error, code }), {
     status,
@@ -19,6 +24,39 @@ function errorResponse(error: string, code: string, status: number): Response {
 
 export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug!;
+
+  if (slug === '_meta') {
+    try {
+      const rows = await query<MetaRow>(
+        `SELECT p.slug, c.content
+         FROM StudioCMSPageData p
+         LEFT JOIN StudioCMSPageContent c ON p.id = c.contentId AND c.contentLang = 'en'
+         WHERE p.slug LIKE 'section-%'
+         ORDER BY p.slug ASC`,
+      );
+
+      const sections = rows.map((row) => {
+        let lastEdited: string | null = null;
+        if (row.content) {
+          try {
+            const parsed = JSON.parse(row.content);
+            if (typeof parsed.updatedAt === 'string') lastEdited = parsed.updatedAt;
+          } catch {
+            // unparseable content; leave lastEdited null
+          }
+        }
+        return { slug: row.slug, lastEdited };
+      });
+
+      return new Response(JSON.stringify({ sections }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    } catch (err) {
+      logger.error('MetaAPI', 'Failed to load section metadata', err);
+      return errorResponse('Failed to load section metadata', 'DB_ERROR', 500);
+    }
+  }
 
   try {
     const rows = await query<PageRow>(

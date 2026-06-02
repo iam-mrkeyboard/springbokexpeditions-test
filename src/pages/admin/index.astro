@@ -1,15 +1,9 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { getPageList, getPageSections, type PageDef } from '../../lib/pages';
+import { getPageList, type PageMeta } from '../../lib/pages';
 
 const pages = await getPageList();
-const pagesWithCounts = await Promise.all(
-  pages.map(async (p: PageDef) => {
-    const sections = await getPageSections(p.key);
-    return { ...p, sectionCount: sections.length };
-  }),
-);
-const totalSections = pagesWithCounts.reduce((sum: number, p: PageDef & { sectionCount: number }) => sum + p.sectionCount, 0);
+const totalSections = pages.reduce((sum: number, p: PageMeta) => sum + p.sectionCount, 0);
 
 type IconKey =
   | 'navigation'
@@ -64,7 +58,7 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
       <a href="/admin/pages" class="text-xs text-gold hover:text-gold-light font-medium transition-colors">Manage all &rarr;</a>
     </header>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-earth-800">
-      {pagesWithCounts.map((p) => (
+      {pages.map((p) => (
         <a
           href={`/admin/pages/${p.key}`}
           class="group relative bg-earth-900 hover:bg-earth-800/80 transition-all duration-200 p-4 border-l-4 border-transparent hover:border-gold flex flex-col gap-2"

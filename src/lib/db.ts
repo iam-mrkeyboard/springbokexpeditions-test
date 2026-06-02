@@ -2,7 +2,7 @@ import mysql from 'mysql2/promise';
 import type { Pool, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { logger } from './logger';
 
-const POOL_LIMIT = Number(process.env.CMS_MYSQL_POOL_LIMIT) || 2;
+const POOL_LIMIT = Number(process.env.CMS_MYSQL_POOL_LIMIT) || 10;
 
 let pool: Pool | null = null;
 
