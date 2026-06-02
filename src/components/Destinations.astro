@@ -1,13 +1,19 @@
 ---
 import { getSectionData } from '../lib/cms';
 import { DestinationsSchema } from '../lib/schemas';
-import { destinationsFallback } from '../lib/seeds';
+import { getDestinationsFallback } from '../lib/seeds';
 import type { DestinationsData } from '../lib/schemas';
 
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
 const data = await getSectionData<DestinationsData>(
   'section-destinations',
-  destinationsFallback,
+  getDestinationsFallback(page),
   DestinationsSchema,
+  page,
 );
 ---
 

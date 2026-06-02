@@ -358,6 +358,64 @@ export const heroDestinationFallback: HeroData = {
   buttons: [],
 };
 
+// ── Per-page destinations fallback (destination) ──
+export const destinationsDestinationFallback: DestinationsData = {
+  subtitle: 'SpringBokexpeditions',
+  title: 'Destination',
+  items: [
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/male-and-female-lions-eating-zebras-in-serengeti-national-park-1-r1ex9ds7ksrlo1paeouvp9ayksn9e4071noh9y7cto.jpg',
+      imageAlt: 'Male and female lions eating zebras in Serengeti National Park',
+      name: 'Serengeti National Park',
+      description: 'Home to the Great Migration and abundant wildlife.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/serengeti-national-park/',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/grey-crowned-crane-in-flight-in-ngorongoro-crater-r1eqeo37r918cm2g1jp2r0khiyo023khgjdhme0bzg.jpg',
+      imageAlt: 'Grey Crowned Crane in-flight in Ngorongoro Crater',
+      name: 'Ngorongoro Crater',
+      description: 'A natural wonder filled with diverse wildlife.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/ngorongoro-crater/',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/elephant-loxodonta-africana-tarangire-national-park-tanzania-r1eqffcj9g2jpayumdh99bour4xn9bkp8aakjevwz0.jpg',
+      imageAlt: 'Elephant, Loxodonta africana, Tarangire National Park, Tanzania',
+      name: 'Tarangire National Park',
+      description: 'Famous for its elephant herds and baobab trees.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/tarangire-national-park/',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/flock-of-pink-flamingos-from-lake-manyara-tanzania-r1eqknc98b7w7bds4mqn4091k7720sb0m4roir56ek.jpg',
+      imageAlt: 'Flock of pink flamingos from Lake Manyara, Tanzania',
+      name: 'Lake Manyara National Park',
+      description: 'Renowned for tree-climbing lions and flamingos.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/lake-manyara-national-park/',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/hikers-climbing-mount-kilimanjaro-in-tanzania-r1eqnyprc9rb5skdrkc9eo4l04uo6cgxejmcgw86gc.jpg',
+      imageAlt: 'Hikers climbing Mount Kilimanjaro in Tanzania',
+      name: 'Kilimanjaro',
+      description: 'Mount Kilimanjaro is a dormant volcano in Tanzania. It is the highest mountain in Africa.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/mt-kilimanjaro/',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/view-of-the-tropical-island-of-zanzibar-featuring-a-serene-bay-r1ep2ba462u72sb2en80h7utdd082nllh768txpg30.jpg',
+      imageAlt: 'View of the tropical island of Zanzibar, featuring a serene bay',
+      name: 'Zanzibar',
+      description: 'Zanzibar is a Tanzanian archipelago off the coast of East Africa.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/zanzibar-the-jewel-of-the-indian-ocean/',
+    },
+  ],
+  ctaLabel: 'Explore Destination',
+  ctaHref: '/destination/',
+};
+
 // ── Per-page packages fallback (safaris) ──
 export const packagesSafarisFallback: PackagesData = {
   subtitle: 'SpringBokexpeditions',
@@ -456,6 +514,10 @@ export function getHeroFallback(page: string): HeroData {
 
 export function getPackagesFallback(page: string): PackagesData {
   return page === 'safaris' ? packagesSafarisFallback : packagesFallback;
+}
+
+export function getDestinationsFallback(page: string): DestinationsData {
+  return page === 'destination' ? destinationsDestinationFallback : destinationsFallback;
 }
 
 export function getCtaFallback(page: string): CtaData {
