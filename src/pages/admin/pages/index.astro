@@ -6,7 +6,6 @@ const pages = await getPageList();
 
 const totalSections = pages.reduce((acc, p) => acc + p.sectionCount, 0);
 const pagesWithContent = pages.filter((p) => p.sectionCount > 0).length;
-const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
 
 function formatRelative(iso: string | null): string {
   if (!iso) return 'Never';

@@ -1,5 +1,15 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getPageList, getPageSections, type PageDef } from '../../lib/pages';
+
+const pages = await getPageList();
+const pagesWithCounts = await Promise.all(
+  pages.map(async (p: PageDef) => {
+    const sections = await getPageSections(p.key);
+    return { ...p, sectionCount: sections.length };
+  }),
+);
+const totalSections = pagesWithCounts.reduce((sum: number, p: PageDef & { sectionCount: number }) => sum + p.sectionCount, 0);
 
 type IconKey =
   | 'navigation'
@@ -48,11 +58,39 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
     Select a section below to edit its content.
   </p>
 
+  <section class="bg-earth-800/40 border border-earth-700 rounded-lg overflow-hidden mb-8" aria-labelledby="pages-overview-heading">
+    <header class="px-4 py-3 border-b border-earth-700 flex items-center justify-between">
+      <h2 id="pages-overview-heading" class="font-serif text-sm font-semibold uppercase tracking-wider text-earth-300">Pages</h2>
+      <a href="/admin/pages" class="text-xs text-gold hover:text-gold-light font-medium transition-colors">Manage all &rarr;</a>
+    </header>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-earth-800">
+      {pagesWithCounts.map((p) => (
+        <a
+          href={`/admin/pages/${p.key}`}
+          class="group relative bg-earth-900 hover:bg-earth-800/80 transition-all duration-200 p-4 border-l-4 border-transparent hover:border-gold flex flex-col gap-2"
+          aria-label={`Manage ${p.label}, ${p.sectionCount} sections`}
+        >
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 flex items-center justify-center bg-earth-800 group-hover:bg-earth-700 rounded text-gold transition-colors flex-shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </span>
+            <h3 class="font-serif text-sm font-bold text-earth-100 truncate group-hover:text-gold transition-colors">{p.label}</h3>
+          </div>
+          <p class="text-xs text-earth-500 font-mono truncate">{p.key}</p>
+          <p class="text-2xl font-serif font-bold text-earth-200 tabular-nums">{p.sectionCount}</p>
+          <p class="text-[10px] uppercase tracking-wider text-earth-500 -mt-1">{p.sectionCount === 1 ? 'section' : 'sections'}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8" data-stats>
     <div class="relative bg-gradient-to-br from-earth-800 to-earth-900 border border-earth-700 rounded-lg p-4 overflow-hidden">
       <span class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold to-gold/0"></span>
       <p class="text-xs uppercase tracking-wider text-earth-500">Sections</p>
-      <p class="text-3xl font-serif font-bold text-earth-100 mt-1 tabular-nums" data-stat="sections">{sections.length}</p>
+      <p class="text-3xl font-serif font-bold text-earth-100 mt-1 tabular-nums" data-stat="sections">{totalSections}</p>
     </div>
     <div class="relative bg-gradient-to-br from-earth-800 to-earth-900 border border-earth-700 rounded-lg p-4 overflow-hidden">
       <span class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold to-gold/0"></span>
@@ -101,7 +139,7 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
                 </span>
                 <div class="flex-1 min-w-0">
                   <a
-                    href={`/admin/sections/${section.slug}`}
+                    href={`/admin/pages/home/sections/${section.slug}`}
                     class="stretched-link block"
                   >
                     <h3 class="font-serif text-base font-bold text-earth-100 truncate group-hover:text-gold transition-colors">{section.label}</h3>

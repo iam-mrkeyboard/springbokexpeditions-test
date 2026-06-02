@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getPageSections, isValidPageKey } from '../../../../../lib/pages';
-import { logger } from '../../../../../lib/logger';
+import { getPageSections, isValidPageKey } from '../../../../../../lib/pages';
+import { logger } from '../../../../../../lib/logger';
 
 export const GET: APIRoute = async ({ params }) => {
   const page = params.page!;
