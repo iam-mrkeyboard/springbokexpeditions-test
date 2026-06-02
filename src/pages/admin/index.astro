@@ -49,19 +49,23 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
   </p>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8" data-stats>
-    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+    <div class="relative bg-gradient-to-br from-earth-800 to-earth-900 border border-earth-700 rounded-lg p-4 overflow-hidden">
+      <span class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold to-gold/0"></span>
       <p class="text-xs uppercase tracking-wider text-earth-500">Sections</p>
-      <p class="text-2xl font-serif font-bold text-earth-100 mt-1" data-stat="sections">{sections.length}</p>
+      <p class="text-3xl font-serif font-bold text-earth-100 mt-1 tabular-nums" data-stat="sections">{sections.length}</p>
     </div>
-    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+    <div class="relative bg-gradient-to-br from-earth-800 to-earth-900 border border-earth-700 rounded-lg p-4 overflow-hidden">
+      <span class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold to-gold/0"></span>
       <p class="text-xs uppercase tracking-wider text-earth-500">Edits This Week</p>
-      <p class="text-2xl font-serif font-bold text-earth-100 mt-1" data-stat="edits">0</p>
+      <p class="text-3xl font-serif font-bold text-earth-100 mt-1 tabular-nums" data-stat="edits">0</p>
     </div>
-    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+    <div class="relative bg-gradient-to-br from-earth-800 to-earth-900 border border-earth-700 rounded-lg p-4 overflow-hidden">
+      <span class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold to-gold/0"></span>
       <p class="text-xs uppercase tracking-wider text-earth-500">Uploads</p>
-      <p class="text-2xl font-serif font-bold text-earth-100 mt-1" data-stat="uploads">0</p>
+      <p class="text-3xl font-serif font-bold text-earth-100 mt-1 tabular-nums" data-stat="uploads">0</p>
     </div>
-    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+    <div class="relative bg-gradient-to-br from-earth-800 to-earth-900 border border-earth-700 rounded-lg p-4 overflow-hidden">
+      <span class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold to-gold/0"></span>
       <p class="text-xs uppercase tracking-wider text-earth-500">Last Edit</p>
       <p class="text-sm font-mono text-earth-200 mt-2" data-stat="lastEdit">&mdash;</p>
     </div>
@@ -69,20 +73,19 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
 
   <div class="space-y-6" data-sections>
     {grouped.map(({ group, items }) => (
-      <section class="bg-earth-800/40 border border-earth-700 rounded">
+      <section class="bg-earth-800/40 border border-earth-700 rounded-lg overflow-hidden">
         <header class="px-4 py-3 border-b border-earth-700 flex items-center justify-between">
           <h2 class="font-serif text-sm font-semibold uppercase tracking-wider text-earth-300">{group}</h2>
           <span class="text-xs text-earth-500">{items.length} {items.length === 1 ? 'section' : 'sections'}</span>
         </header>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-earth-700">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-earth-800">
           {items.map((section) => (
-            <a
-              href={`/admin/sections/${section.slug}`}
+            <div
               data-section-slug={section.slug}
-              class="group bg-earth-900 hover:bg-earth-800 transition-colors p-4 flex flex-col gap-2"
+              class="group relative bg-earth-900 hover:bg-earth-800/80 transition-all duration-200 p-4 border-l-4 border-transparent hover:border-gold flex flex-col gap-3"
             >
               <div class="flex items-start gap-3">
-                <span class="w-9 h-9 flex items-center justify-center bg-earth-800 group-hover:bg-earth-700 rounded text-gold transition-colors">
+                <span class="w-9 h-9 flex items-center justify-center bg-earth-800 group-hover:bg-earth-700 rounded text-gold transition-colors flex-shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     {section.icon === 'navigation' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />}
                     {section.icon === 'hero' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z" />}
@@ -97,14 +100,19 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
                   </svg>
                 </span>
                 <div class="flex-1 min-w-0">
-                  <h3 class="font-serif text-base font-bold text-earth-100 truncate">{section.label}</h3>
-                  <p class="text-xs font-mono text-earth-500 truncate">{section.slug}</p>
+                  <a
+                    href={`/admin/sections/${section.slug}`}
+                    class="stretched-link block"
+                  >
+                    <h3 class="font-serif text-base font-bold text-earth-100 truncate group-hover:text-gold transition-colors">{section.label}</h3>
+                    <p class="text-xs font-mono text-earth-500 truncate">{section.slug}</p>
+                  </a>
                 </div>
                 <a
                   href={`/#${section.anchor}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="preview-link text-earth-500 hover:text-gold transition-colors p-1"
+                  class="preview-link relative z-10 text-earth-500 hover:text-gold transition-colors p-1"
                   aria-label={`Preview ${section.label} on site`}
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,8 +121,11 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
                   </svg>
                 </a>
               </div>
-              <p class="text-xs text-earth-500" data-last-edited={section.slug}>&nbsp;</p>
-            </a>
+              <div class="flex items-center gap-2 text-xs" data-last-edited={section.slug}>
+                <span class="w-2 h-2 rounded-full bg-earth-600" data-status-dot></span>
+                <span class="text-earth-500" data-status-text>&nbsp;</span>
+              </div>
+            </div>
           ))}
         </div>
       </section>
@@ -122,12 +133,17 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
   </div>
 </AdminLayout>
 
+<style>
+  .stretched-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+</style>
+
 <script is:inline define:vars={{ csrfToken }}>
   (function () {
-    document.querySelectorAll('.preview-link').forEach((el) => {
-      el.addEventListener('click', (e) => e.stopPropagation());
-    });
-
     function formatRelative(iso) {
       if (!iso) return '\u2014';
       const d = new Date(iso);
@@ -152,10 +168,21 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
         let edits = 0;
         let mostRecent = null;
         sections.forEach((s) => {
-          const cell = document.querySelector('[data-last-edited="' + s.slug + '"]');
-          if (cell) {
-            cell.textContent = s.lastEdited ? 'Edited ' + formatRelative(s.lastEdited) : 'Never edited';
-            cell.classList.toggle('text-gold', !!s.lastEdited);
+          const wrap = document.querySelector('[data-last-edited="' + s.slug + '"]');
+          if (wrap) {
+            const dot = wrap.querySelector('[data-status-dot]');
+            const text = wrap.querySelector('[data-status-text]');
+            if (!s.lastEdited) {
+              if (dot) dot.className = 'w-2 h-2 rounded-full bg-earth-600';
+              if (text) { text.textContent = 'Never edited'; text.className = 'text-earth-500'; }
+            } else {
+              const t = new Date(s.lastEdited).getTime();
+              const isRecent = (now - t) < 86_400_000;
+              if (dot) dot.className = isRecent
+                ? 'w-2 h-2 rounded-full bg-gold shadow-[0_0_6px_theme(colors.gold.DEFAULT)]'
+                : 'w-2 h-2 rounded-full bg-green-500';
+              if (text) { text.textContent = 'Edited ' + formatRelative(s.lastEdited); text.className = isRecent ? 'text-gold' : 'text-earth-300'; }
+            }
           }
           if (s.lastEdited) {
             const t = new Date(s.lastEdited).getTime();
