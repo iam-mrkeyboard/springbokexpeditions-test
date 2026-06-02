@@ -1,0 +1,56 @@
+---
+import { getSectionData } from '../lib/cms';
+import { BestTimeSchema } from '../lib/schemas';
+import { getBestTimeFallback } from '../lib/seeds';
+import type { BestTimeData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<BestTimeData>('section-best-time', getBestTimeFallback(page), BestTimeSchema, page);
+---
+
+{data.seasons.length > 0 && (
+  <section class="bg-white">
+    <div class="section-padding">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+          {data.subtitle && <p class="section-subtitle">{data.subtitle}</p>}
+          <h2 class="section-title">{data.title}</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {data.seasons.map((s, i) => (
+            <div
+              class={`group relative p-6 rounded-xl border-2 transition-all hover:-translate-y-1 hover:shadow-lg ${
+                i === 0
+                  ? 'border-gold bg-gradient-to-br from-gold/5 to-white'
+                  : 'border-earth-200 bg-white hover:border-gold/50'
+              }`}
+            >
+              {i === 0 && (
+                <span
+                  class="absolute -top-3 left-6 px-3 py-0.5 bg-gold text-white text-[10px] font-bold uppercase tracking-wider rounded-full"
+                >
+                  Recommended
+                </span>
+              )}
+              <div class="flex items-center gap-3 mb-3">
+                <span class="w-10 h-10 flex items-center justify-center bg-gold/10 text-gold rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                </span>
+                <h3 class="font-serif text-xl font-bold text-earth-900">{s.season}</h3>
+              </div>
+              <p class="text-gold-dark font-mono text-sm font-semibold mb-3">{s.months}</p>
+              <p class="text-earth-600 leading-relaxed text-sm">{s.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+)}

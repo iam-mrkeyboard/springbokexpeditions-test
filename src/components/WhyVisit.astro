@@ -1,0 +1,47 @@
+---
+import { getSectionData } from '../lib/cms';
+import { WhyVisitSchema } from '../lib/schemas';
+import { getWhyVisitFallback } from '../lib/seeds';
+import type { WhyVisitData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<WhyVisitData>('section-why-visit', getWhyVisitFallback(page), WhyVisitSchema, page);
+---
+
+{data.points.length > 0 && (
+  <section class="bg-white">
+    <div class="section-padding">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+          {data.subtitle && <p class="section-subtitle">{data.subtitle}</p>}
+          <h2 class="section-title">{data.title}</h2>
+          {data.description && (
+            <p class="text-earth-600 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+              {data.description}
+            </p>
+          )}
+        </div>
+
+        <ul class="space-y-4" role="list">
+          {data.points.map((point) => (
+            <li class="flex items-start gap-4 p-4 bg-earth-50 rounded-lg border border-earth-100 hover:border-gold/30 transition-colors">
+              <span
+                class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gold/10 text-gold rounded-full mt-0.5"
+                aria-hidden="true"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <span class="text-earth-800 text-base leading-relaxed flex-1">{point}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}

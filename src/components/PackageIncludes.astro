@@ -1,0 +1,42 @@
+---
+import { getSectionData } from '../lib/cms';
+import { PackageIncludesSchema } from '../lib/schemas';
+import { getPackageIncludesFallback } from '../lib/seeds';
+import type { PackageIncludesData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<PackageIncludesData>('section-package-includes', getPackageIncludesFallback(page), PackageIncludesSchema, page);
+---
+
+{data.items.length > 0 && (
+  <section class="bg-earth-50">
+    <div class="section-padding">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+          {data.subtitle && <p class="section-subtitle">{data.subtitle}</p>}
+          <h2 class="section-title">{data.title}</h2>
+        </div>
+
+        <ul class="bg-white rounded-2xl border border-earth-100 shadow-sm divide-y divide-earth-100" role="list">
+          {data.items.map((item) => (
+            <li class="flex items-start gap-4 p-5 hover:bg-earth-50/50 transition-colors">
+              <span
+                class="flex-shrink-0 w-7 h-7 flex items-center justify-center bg-gold text-white rounded-full mt-0.5"
+                aria-hidden="true"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <span class="text-earth-800 leading-relaxed flex-1">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}

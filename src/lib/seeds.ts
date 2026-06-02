@@ -10,6 +10,11 @@ import type {
   FAQData,
   FooterData,
   CtaData,
+  WhyVisitData,
+  GalleryData,
+  ItineraryData,
+  BestTimeData,
+  PackageIncludesData,
 } from './schemas';
 
 // ── Navigation ──
@@ -503,11 +508,132 @@ export const ctaDestinationFallback: CtaData = {
   buttonHref: '/contact/',
 };
 
+export const ctaZanzibarFallback: CtaData = {
+  eyebrowImageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/Springbokexpeditions-White-1024x722.png',
+  title: 'Book your Zanzibar adventure today!',
+  subtitle: 'Paradise awaits',
+  buttonLabel: 'Plan my trip',
+  buttonHref: '/contact/',
+};
+
+// ── Zanzibar hero fallback ──
+export const heroZanzibarFallback: HeroData = {
+  subtitle: 'Zanzibar – The Island of Paradise',
+  title: 'Zanzibar – The Pearl of the Swahili Coast',
+  description: 'Zanzibar, a breathtaking island off the coast of Tanzania, is a world-renowned destination known for its pristine white-sand beaches, turquoise waters, and rich cultural heritage. Whether you seek relaxation, adventure, or history, Zanzibar offers a perfect escape.',
+  backgroundImage: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/g439143598f0267136cf737516416d67663349d89c1d03dfc5e28b90b3e5eee1e1db72adfb2e2f41d96713f1fa90271b0cb9549f4cc5470f6a100b0d3a644fed3_1280-2130807.jpg',
+  buttons: [],
+};
+
+// ── Zanzibar WhyVisit fallback ──
+export const whyVisitZanzibarFallback: WhyVisitData = {
+  subtitle: 'Top Attractions in Zanzibar',
+  title: 'Why Visit Zanzibar?',
+  description: "Zanzibar, also known as the 'Spice Island,' is an exotic tropical destination off the coast of Tanzania, famous for its pristine white sandy beaches, turquoise waters, rich history, and vibrant culture. The island offers a perfect blend of relaxation, adventure, and heritage, making it a dream destination for travelers.",
+  points: [
+    'World-Class Beaches – Powdery white sand and crystal-clear waters.',
+    'Rich History & Culture – A unique blend of African, Arab, and European influences.',
+    'Exotic Spice Tours – Explore Zanzibar\u2019s famous spice plantations.',
+    'Incredible Marine Life – Snorkeling and diving in vibrant coral reefs.',
+    'Luxurious & Affordable Stays – From budget bungalows to five-star resorts.',
+  ],
+};
+
+// ── Zanzibar Gallery fallback ──
+export const galleryZanzibarFallback: GalleryData = {
+  subtitle: '',
+  title: '',
+  images: [
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/pexels-photo-5859005-5859005-scaled.jpg',
+      imageAlt: 'Woman reading on beach with coconut drink and sunglasses in Zanzibar',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/g68d75a27e4a3966f6d6d7ea9a6960d128ba13793c5f5e6e9fc8ed7205fee0fe8b00c382ba415dc12f3f4c215b3d8c55266b82d6bc86845a2734778d3fd13c8ca_1280-4948796.jpg',
+      imageAlt: 'Tropical island of Zanzibar with lush vegetation and turquoise water',
+    },
+  ],
+};
+
+// ── Zanzibar Itinerary fallback (6 days) ──
+export const itineraryZanzibarFallback: ItineraryData = {
+  subtitle: 'Itinerary',
+  title: 'Your 6-Day Zanzibar Journey',
+  days: [
+    {
+      day: 'Day 1',
+      title: 'Arrival & Stone Town Exploration',
+      description: 'Arrival at Zanzibar International Airport. Private transfer to a luxury hotel in Stone Town. Explore Stone Town\u2019s historic sites: House of Wonders, Old Fort, Freddie Mercury Museum. Dinner at a rooftop restaurant with stunning sunset views. Overnight in Stone Town.',
+    },
+    {
+      day: 'Day 2',
+      title: 'Spice Farm Tour & Nungwi Beach',
+      description: 'Morning: Spice Tour \u2013 Discover cloves, vanilla, nutmeg, and cinnamon farms. Afternoon: Transfer to Nungwi Beach \u2013 One of Zanzibar\u2019s best beaches. Activities: Relax, swim, or try water sports. Sunset cocktails and seafood dinner by the beach. Overnight at a luxury beach resort in Nungwi.',
+    },
+    {
+      day: 'Day 3',
+      title: 'Mnemba Atoll Snorkeling & Dolphin Watching',
+      description: 'Boat trip to Mnemba Atoll. Swim with dolphins and snorkel in crystal-clear waters. Lunch on a secluded beach. Relax and enjoy Nungwi Beach in the evening. Overnight at a luxury beachfront resort.',
+    },
+    {
+      day: 'Day 4',
+      title: 'Jozani Forest & The Rock Restaurant',
+      description: 'Morning: Jozani Forest \u2013 See the endangered Red Colobus Monkeys. Afternoon: Visit Paje and Jambiani Beach \u2013 Known for kitesurfing and relaxation. Lunch at The Rock Restaurant \u2013 A world-famous dining spot on the ocean. Overnight at a beachfront resort in Paje.',
+    },
+    {
+      day: 'Day 5',
+      title: 'Prison Island & Sunset Dhow Cruise',
+      description: 'Morning: Boat trip to Prison Island \u2013 Meet giant Aldabra tortoises. Afternoon: Shopping and leisure in Stone Town. Evening: Traditional dhow cruise with sunset views. Farewell dinner with a Swahili seafood feast. Overnight in Stone Town.',
+    },
+    {
+      day: 'Day 6',
+      title: 'Departure',
+      description: 'Relaxing breakfast by the beach. Private transfer to Zanzibar International Airport for departure.',
+    },
+  ],
+};
+
+// ── Zanzibar BestTime fallback ──
+export const bestTimeZanzibarFallback: BestTimeData = {
+  subtitle: 'Best Time to Visit',
+  title: 'When to Plan Your Trip',
+  seasons: [
+    {
+      season: 'Dry Season',
+      months: 'June – October',
+      description: 'Ideal for beach activities, sightseeing, and pleasant weather.',
+    },
+    {
+      season: 'Warm & Sunny',
+      months: 'December – February',
+      description: 'Perfect for diving and snorkeling in warm, clear waters.',
+    },
+    {
+      season: 'Rainy Season',
+      months: 'March – May',
+      description: 'Fewer crowds, lush landscapes, and lower prices.',
+    },
+  ],
+};
+
+// ── Zanzibar PackageIncludes fallback ──
+export const packageIncludesZanzibarFallback: PackageIncludesData = {
+  subtitle: "What's Included",
+  title: 'Package Includes',
+  items: [
+    '5-star accommodation in beachfront resorts and Stone Town',
+    'Private transfers and guided tours',
+    'Luxury dining experiences and activities',
+    'Snorkeling, boat cruises, and cultural excursions',
+  ],
+};
+
 // ── Fallback dispatchers ──
 export function getHeroFallback(page: string): HeroData {
   switch (page) {
     case 'safaris':     return heroSafarisFallback;
     case 'destination': return heroDestinationFallback;
+    case 'zanzibar':    return heroZanzibarFallback;
     default:            return heroFallback;
   }
 }
@@ -524,8 +650,48 @@ export function getCtaFallback(page: string): CtaData {
   switch (page) {
     case 'safaris':     return ctaSafarisFallback;
     case 'destination': return ctaDestinationFallback;
+    case 'zanzibar':    return ctaZanzibarFallback;
     default:            return ctaFallback;
   }
+}
+
+export function getWhyVisitFallback(page: string): WhyVisitData {
+  return page === 'zanzibar' ? whyVisitZanzibarFallback : {
+    subtitle: '',
+    title: '',
+    description: '',
+    points: [],
+  };
+}
+
+export function getGalleryFallback(page: string): GalleryData {
+  return page === 'zanzibar' ? galleryZanzibarFallback : {
+    images: [],
+  };
+}
+
+export function getItineraryFallback(page: string): ItineraryData {
+  return page === 'zanzibar' ? itineraryZanzibarFallback : {
+    subtitle: '',
+    title: '',
+    days: [],
+  };
+}
+
+export function getBestTimeFallback(page: string): BestTimeData {
+  return page === 'zanzibar' ? bestTimeZanzibarFallback : {
+    subtitle: '',
+    title: '',
+    seasons: [],
+  };
+}
+
+export function getPackageIncludesFallback(page: string): PackageIncludesData {
+  return page === 'zanzibar' ? packageIncludesZanzibarFallback : {
+    subtitle: '',
+    title: '',
+    items: [],
+  };
 }
 
 // ── Slug-to-Seed Map ──

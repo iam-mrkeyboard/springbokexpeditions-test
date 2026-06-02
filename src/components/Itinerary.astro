@@ -1,0 +1,48 @@
+---
+import { getSectionData } from '../lib/cms';
+import { ItinerarySchema } from '../lib/schemas';
+import { getItineraryFallback } from '../lib/seeds';
+import type { ItineraryData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<ItineraryData>('section-itinerary', getItineraryFallback(page), ItinerarySchema, page);
+---
+
+{data.days.length > 0 && (
+  <section class="bg-earth-50">
+    <div class="section-padding">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+          {data.subtitle && <p class="section-subtitle">{data.subtitle}</p>}
+          <h2 class="section-title">{data.title}</h2>
+        </div>
+
+        <ol class="relative space-y-6" role="list">
+          <div
+            class="absolute left-[2.375rem] top-3 bottom-3 w-0.5 bg-gradient-to-b from-gold via-gold-light to-gold/20 hidden md:block"
+            aria-hidden="true"
+          />
+          {data.days.map((item) => (
+            <li class="relative flex gap-6 items-start bg-white rounded-xl shadow-sm border border-earth-100 p-6 hover:shadow-md hover:border-gold/30 transition-all">
+              <div
+                class="flex-shrink-0 w-16 h-16 flex items-center justify-center bg-gold text-white font-serif text-lg font-bold rounded-full shadow-md ring-4 ring-gold/20 relative z-10"
+                aria-hidden="true"
+              >
+                {item.day.replace(/^Day\s*/i, '').trim()}
+              </div>
+              <div class="flex-1 min-w-0 pt-1">
+                <p class="text-xs uppercase tracking-wider text-gold font-semibold mb-1">{item.day}</p>
+                <h3 class="font-serif text-xl font-bold text-earth-900 mb-2">{item.title}</h3>
+                <p class="text-earth-600 leading-relaxed text-sm md:text-base">{item.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+)}

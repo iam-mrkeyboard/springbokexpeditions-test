@@ -1,0 +1,40 @@
+---
+import { getSectionData } from '../lib/cms';
+import { GallerySchema } from '../lib/schemas';
+import { getGalleryFallback } from '../lib/seeds';
+import type { GalleryData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<GalleryData>('section-gallery', getGalleryFallback(page), GallerySchema, page);
+---
+
+{data.images.length > 0 && (
+  <section class="bg-earth-900">
+    <div class="section-padding">
+      {(data.subtitle || data.title) && (
+        <div class="text-center mb-12">
+          {data.subtitle && <p class="section-subtitle">{data.subtitle}</p>}
+          {data.title && <h2 class="section-title text-white">{data.title}</h2>}
+        </div>
+      )}
+      <div class={`grid gap-4 ${data.images.length === 1 ? 'grid-cols-1 max-w-4xl mx-auto' : data.images.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
+        {data.images.map((image) => (
+          <div class="group relative aspect-[4/3] rounded-lg overflow-hidden shadow-md">
+            <img
+              src={image.imageUrl}
+              alt={image.imageAlt}
+              class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

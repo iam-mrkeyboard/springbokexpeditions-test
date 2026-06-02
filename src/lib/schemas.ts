@@ -153,3 +153,55 @@ export const CtaSchema = z.object({
   buttonHref: z.string(),
 });
 export type CtaData = z.infer<typeof CtaSchema>;
+
+// ── Why Visit (bulleted checklist) ──
+export const WhyVisitSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  description: z.string().optional(),
+  points: z.array(z.string()),
+});
+export type WhyVisitData = z.infer<typeof WhyVisitSchema>;
+
+// ── Gallery ──
+export const GallerySchema = z.object({
+  subtitle: z.string().optional(),
+  title: z.string().optional(),
+  images: z.array(z.object({
+    imageUrl: z.string(),
+    imageAlt: z.string(),
+  })),
+});
+export type GalleryData = z.infer<typeof GallerySchema>;
+
+// ── Itinerary (day-by-day timeline) ──
+export const ItinerarySchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  days: z.array(z.object({
+    day: z.string(),
+    title: z.string(),
+    description: z.string(),
+  })),
+});
+export type ItineraryData = z.infer<typeof ItinerarySchema>;
+
+// ── Best Time (seasonal breakdown) ──
+export const BestTimeSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  seasons: z.array(z.object({
+    season: z.string(),
+    months: z.string(),
+    description: z.string(),
+  })),
+});
+export type BestTimeData = z.infer<typeof BestTimeSchema>;
+
+// ── Package Includes (checklist) ──
+export const PackageIncludesSchema = z.object({
+  subtitle: z.string(),
+  title: z.string(),
+  items: z.array(z.string()),
+});
+export type PackageIncludesData = z.infer<typeof PackageIncludesSchema>;
