@@ -1,13 +1,19 @@
 ---
 import { getSectionData } from '../lib/cms';
 import { PackagesSchema } from '../lib/schemas';
-import { packagesFallback } from '../lib/seeds';
+import { getPackagesFallback } from '../lib/seeds';
 import type { PackagesData } from '../lib/schemas';
 
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
 const data = await getSectionData<PackagesData>(
   'section-packages',
-  packagesFallback,
+  getPackagesFallback(page),
   PackagesSchema,
+  page,
 );
 ---
 

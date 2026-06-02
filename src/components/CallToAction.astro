@@ -1,0 +1,54 @@
+---
+import { getSectionData } from '../lib/cms';
+import { CtaSchema } from '../lib/schemas';
+import { getCtaFallback } from '../lib/seeds';
+import type { CtaData } from '../lib/schemas';
+
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<CtaData>('section-cta', getCtaFallback(page), CtaSchema, page);
+---
+
+<section class="relative bg-earth-900 text-white overflow-hidden">
+  {data.eyebrowImageUrl && (
+    <div
+      class="absolute inset-0 opacity-25 pointer-events-none"
+      style={`background-image: url('${data.eyebrowImageUrl}'); background-size: cover; background-position: center;`}
+      aria-hidden="true"
+    />
+  )}
+  <div
+    class="absolute inset-0 bg-gradient-to-r from-earth-900/95 via-earth-900/80 to-earth-900/60 pointer-events-none"
+    aria-hidden="true"
+  />
+
+  <div class="section-padding relative z-10 text-center">
+    {data.subtitle && (
+      <p class="text-gold uppercase tracking-[0.2em] text-sm font-semibold mb-3">
+        {data.subtitle}
+      </p>
+    )}
+    <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold mb-8 leading-tight max-w-3xl mx-auto">
+      {data.title}
+    </h2>
+    <a
+      href={data.buttonHref}
+      class="btn-primary inline-flex items-center gap-2"
+    >
+      {data.buttonLabel}
+      <svg
+        class="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+      </svg>
+    </a>
+  </div>
+</section>

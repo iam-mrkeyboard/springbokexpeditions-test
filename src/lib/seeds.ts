@@ -9,6 +9,7 @@ import type {
   WhyUsData,
   FAQData,
   FooterData,
+  CtaData,
 } from './schemas';
 
 // ── Navigation ──
@@ -328,6 +329,143 @@ export const footerFallback: FooterData = {
   developerCredit: 'Developed by Ab113Tech',
 };
 
+// ── Call to Action Banner ──
+export const ctaFallback: CtaData = {
+  eyebrowImageUrl: '',
+  title: 'Ready for your African adventure?',
+  subtitle: 'Get in touch',
+  buttonLabel: 'Contact us today',
+  buttonHref: '/contact/',
+};
+
+// ── Per-page hero fallbacks ──
+// Each page has its own hero content (matching springbokexpeditions.com).
+// The component dispatches to the right fallback via getHeroFallback(page).
+
+export const heroSafarisFallback: HeroData = {
+  subtitle: 'Safari Tour Package',
+  title: 'SAFARIS',
+  description: 'Tailor-made Tanzania safaris — from the Serengeti plains to the Ngorongoro Crater, with expert local guides and hand-picked lodges.',
+  backgroundImage: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/zebras-in-ngorongoro-r1ersayenazbfbyx7i2uwznqsg0ripm7y7jixeexf0.jpg',
+  buttons: [],
+};
+
+export const heroDestinationFallback: HeroData = {
+  subtitle: 'Destination Tour Package',
+  title: 'Destination',
+  description: "Tanzania's most iconic national parks and landmarks — Serengeti, Ngorongoro, Tarangire, Manyara, Kilimanjaro, Zanzibar.",
+  backgroundImage: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/male-and-female-lions-eating-zebras-in-serengeti-national-park-1-r1ex9ds7ksrlo1paeouvp9ayksn9e4071noh9y7cto.jpg',
+  buttons: [],
+};
+
+// ── Per-page packages fallback (safaris) ──
+export const packagesSafarisFallback: PackagesData = {
+  subtitle: 'SpringBokexpeditions',
+  title: 'Safari Tour Package',
+  items: [
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/zebras-in-ngorongoro-r1ersayenazbfbyx7i2uwznqsg0ripm7y7jixeexf0.jpg',
+      imageAlt: 'Zebras in Ngorongoro',
+      name: 'Serengeti & Ngorongoro Safari',
+      description: 'Witness the Big Five & the Great Migration.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/serengeti-ngorongoro-safari/',
+      location: 'Tanzania',
+      duration: '4 Days',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/impala-grazing-peacefully-in-the-african-savanna-r1erzvjlp9cgy8yyzrwo02vf26p7ixodnoqc3n6rak.jpg',
+      imageAlt: 'Impala grazing peacefully in the African savanna',
+      name: 'Tarangire & Lake Manyara Safari',
+      description: 'Elephants, tree-climbing lions, and flamingos.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/tarangire-lake-manyara-safari/',
+      location: 'Tanzania',
+      duration: '3 Days',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/giraffe-on-safari-in-africa-r1es2vn1j7gg1elygkmrgtlfdhwf44liejr6agqhf0.jpg',
+      imageAlt: 'Giraffe on Safari in Africa',
+      name: 'Custom Luxury Safaris',
+      description: 'Exclusive lodges and private game drives.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/custom-luxury-safaris/',
+      location: 'Tanzania',
+      duration: '7 Days',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/hikers-climbing-mount-kilimanjaro-in-tanzania-r1eqnyprc9rb5skdrkc9eo4l04uo6cgxejmcgw86gc.jpg',
+      imageAlt: 'Hikers climbing Mount Kilimanjaro in Tanzania',
+      name: 'Mt. Kilimanjaro Climb',
+      description: '(Marangu, Machame, Lemosho routes).',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/kilimanjaro-expedition/',
+      location: 'Tanzania',
+      duration: '8 Days',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/lanskape_meru-r1esmwl954vdebiqiq9m39nz016y3z3mto4ldp1iuk.jpg',
+      imageAlt: 'Mount Meru landscape',
+      name: 'Mt. Meru Trekking',
+      description: 'A scenic and less crowded alternative.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/mt-meru-2/',
+      location: 'Tanzania',
+      duration: '5 Days',
+    },
+    {
+      imageUrl: 'https://springbokexpeditions.com/wp-content/uploads/elementor/thumbs/travel-r1zevt8137s08twv6zl1yc9pkx8v2b8wlvllptorl8.jpg',
+      imageAlt: 'Travel to Zanzibar',
+      name: 'Zanzibar – The Pearl of the Swahili Coast',
+      description: 'A scenic views and exploration of Zanzibar.',
+      linkLabel: 'Explore Now',
+      linkHref: 'https://springbokexpeditions.com/zanzibar-the-pearl-of-the-swahili-coast/',
+      location: 'Tanzania',
+      duration: '6 Days',
+    },
+  ],
+  ctaLabel: 'Explore Safari Tour Packages',
+  ctaHref: '/safaris/',
+};
+
+// ── Per-page CTA fallbacks ──
+export const ctaSafarisFallback: CtaData = {
+  eyebrowImageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/Springbokexpeditions-White-1024x722.png',
+  title: "Discover Africa's Untamed Beauty.",
+  subtitle: "Journey Through Tanzania's Iconic Landscapes.",
+  buttonLabel: 'Contact us today',
+  buttonHref: '/contact/',
+};
+
+export const ctaDestinationFallback: CtaData = {
+  eyebrowImageUrl: 'https://springbokexpeditions.com/wp-content/uploads/2025/02/Springbokexpeditions-White-1024x722.png',
+  title: 'Where the Wild Things Are – Join the Safari!',
+  subtitle: 'Adventure & Wildlife',
+  buttonLabel: 'Contact us today',
+  buttonHref: '/contact/',
+};
+
+// ── Fallback dispatchers ──
+export function getHeroFallback(page: string): HeroData {
+  switch (page) {
+    case 'safaris':     return heroSafarisFallback;
+    case 'destination': return heroDestinationFallback;
+    default:            return heroFallback;
+  }
+}
+
+export function getPackagesFallback(page: string): PackagesData {
+  return page === 'safaris' ? packagesSafarisFallback : packagesFallback;
+}
+
+export function getCtaFallback(page: string): CtaData {
+  switch (page) {
+    case 'safaris':     return ctaSafarisFallback;
+    case 'destination': return ctaDestinationFallback;
+    default:            return ctaFallback;
+  }
+}
+
 // ── Slug-to-Seed Map ──
 export const allSeeds = {
   'section-nav': navigationFallback,
@@ -340,6 +478,7 @@ export const allSeeds = {
   'section-why-us': whyUsFallback,
   'section-faq': faqFallback,
   'section-footer': footerFallback,
+  'section-cta': ctaFallback,
 } as const;
 
 export type SectionSlug = keyof typeof allSeeds;

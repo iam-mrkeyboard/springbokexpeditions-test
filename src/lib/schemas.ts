@@ -143,3 +143,13 @@ export const FooterSchema = z.object({
   developerCredit: z.string(),
 });
 export type FooterData = z.infer<typeof FooterSchema>;
+
+// ── Call to Action Banner ──
+export const CtaSchema = z.object({
+  eyebrowImageUrl: z.string().optional(),
+  title: z.string(),
+  subtitle: z.string(),
+  buttonLabel: z.string(),
+  buttonHref: z.string(),
+});
+export type CtaData = z.infer<typeof CtaSchema>;

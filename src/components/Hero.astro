@@ -1,10 +1,15 @@
 ---
 import { getSectionData } from '../lib/cms';
 import { HeroSchema } from '../lib/schemas';
-import { heroFallback } from '../lib/seeds';
+import { getHeroFallback } from '../lib/seeds';
 import type { HeroData } from '../lib/schemas';
 
-const data = await getSectionData<HeroData>('section-hero', heroFallback, HeroSchema);
+interface Props {
+  page?: string;
+}
+
+const { page = 'home' } = Astro.props;
+const data = await getSectionData<HeroData>('section-hero', getHeroFallback(page), HeroSchema, page);
 ---
 
 <section
