@@ -53,7 +53,8 @@ export async function writeUpload(
   const dir = sectionUploadsDir(sectionSlug);
   await fs.mkdir(dir, { recursive: true });
   const fullPath = path.join(dir, filename);
-  await fs.writeFile(fullPath, data);
+  const buf = data instanceof Uint8Array ? data : new Uint8Array(data);
+  await fs.writeFile(fullPath, buf);
   await fs.chmod(fullPath, 0o644);
   await fs.chmod(dir, 0o755);
   return `/uploads/${sectionSlug}/${filename}`;

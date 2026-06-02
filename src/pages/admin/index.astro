@@ -104,9 +104,8 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
                   href={`/#${section.anchor}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-earth-500 hover:text-gold transition-colors p-1"
+                  class="preview-link text-earth-500 hover:text-gold transition-colors p-1"
                   aria-label={`Preview ${section.label} on site`}
-                  onclick="event.stopPropagation()"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -125,7 +124,9 @@ const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
 
 <script is:inline define:vars={{ csrfToken }}>
   (function () {
-    const statEls = document.querySelectorAll('[data-stat]');
+    document.querySelectorAll('.preview-link').forEach((el) => {
+      el.addEventListener('click', (e) => e.stopPropagation());
+    });
 
     function formatRelative(iso) {
       if (!iso) return '\u2014';

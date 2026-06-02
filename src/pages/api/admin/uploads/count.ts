@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { publicUploadsDir } from '../../../lib/uploads';
+import { publicUploadsDir } from '../../../../lib/uploads';
 
 async function countFiles(dir: string): Promise<number> {
   let count = 0;
