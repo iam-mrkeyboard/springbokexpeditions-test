@@ -1,39 +1,189 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 
-const sections = [
-  { slug: 'section-nav', label: 'Navigation Bar' },
-  { slug: 'section-hero', label: 'Hero Section' },
-  { slug: 'section-services', label: 'Services' },
-  { slug: 'section-discover', label: 'Discover Tanzania' },
-  { slug: 'section-features', label: 'Feature Cards' },
-  { slug: 'section-destinations', label: 'Destinations' },
-  { slug: 'section-packages', label: 'Safari Packages' },
-  { slug: 'section-why-us', label: 'Why Choose Us' },
-  { slug: 'section-faq', label: 'FAQ' },
-  { slug: 'section-footer', label: 'Footer' },
+type IconKey =
+  | 'navigation'
+  | 'hero'
+  | 'services'
+  | 'discover'
+  | 'features'
+  | 'destinations'
+  | 'packages'
+  | 'why-us'
+  | 'faq'
+  | 'footer';
+
+interface SectionDef {
+  slug: string;
+  label: string;
+  group: 'Header & Hero' | 'Content' | 'Footer';
+  icon: IconKey;
+  anchor: string;
+}
+
+const sections: SectionDef[] = [
+  { slug: 'section-nav', label: 'Navigation Bar', group: 'Header & Hero', icon: 'navigation', anchor: 'navigation' },
+  { slug: 'section-hero', label: 'Hero Section', group: 'Header & Hero', icon: 'hero', anchor: 'hero' },
+  { slug: 'section-services', label: 'Services', group: 'Content', icon: 'services', anchor: 'services' },
+  { slug: 'section-discover', label: 'Discover Tanzania', group: 'Content', icon: 'discover', anchor: 'discover' },
+  { slug: 'section-features', label: 'Feature Cards', group: 'Content', icon: 'features', anchor: 'features' },
+  { slug: 'section-destinations', label: 'Destinations', group: 'Content', icon: 'destinations', anchor: 'destinations' },
+  { slug: 'section-packages', label: 'Safari Packages', group: 'Content', icon: 'packages', anchor: 'packages' },
+  { slug: 'section-why-us', label: 'Why Choose Us', group: 'Content', icon: 'why-us', anchor: 'why-us' },
+  { slug: 'section-faq', label: 'FAQ', group: 'Content', icon: 'faq', anchor: 'faq' },
+  { slug: 'section-footer', label: 'Footer', group: 'Footer', icon: 'footer', anchor: 'footer' },
 ];
+
+const groupOrder: SectionDef['group'][] = ['Header & Hero', 'Content', 'Footer'];
+const grouped = groupOrder.map((g) => ({ group: g, items: sections.filter((s) => s.group === g) }));
+
+const csrfToken = Astro.cookies.get('csrf-token')?.value || '';
 ---
 
-<AdminLayout title="Dashboard">
-  <p class="text-earth-400 mb-8">
+<AdminLayout
+  title="Dashboard"
+  breadcrumbs={[{ label: 'Dashboard' }]}
+>
+  <p class="text-earth-400 mb-6 text-sm">
     Select a section below to edit its content.
   </p>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {sections.map((section) => (
-      <a
-        href={`/admin/sections/${section.slug}`}
-        class="border border-earth-600 p-6 hover:border-gold hover:bg-earth-800 transition-all group"
-      >
-        <h3 class="font-serif text-lg font-bold text-earth-100 mb-1">
-          {section.label}
-        </h3>
-        <p class="text-earth-400 text-sm font-mono">{section.slug}</p>
-        <span class="inline-flex items-center gap-1 text-gold text-sm mt-3 group-hover:gap-2 transition-all">
-          Edit <span aria-hidden="true">&rarr;</span>
-        </span>
-      </a>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8" data-stats>
+    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+      <p class="text-xs uppercase tracking-wider text-earth-500">Sections</p>
+      <p class="text-2xl font-serif font-bold text-earth-100 mt-1" data-stat="sections">{sections.length}</p>
+    </div>
+    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+      <p class="text-xs uppercase tracking-wider text-earth-500">Edits This Week</p>
+      <p class="text-2xl font-serif font-bold text-earth-100 mt-1" data-stat="edits">0</p>
+    </div>
+    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+      <p class="text-xs uppercase tracking-wider text-earth-500">Uploads</p>
+      <p class="text-2xl font-serif font-bold text-earth-100 mt-1" data-stat="uploads">0</p>
+    </div>
+    <div class="bg-earth-800 border border-earth-700 rounded p-4">
+      <p class="text-xs uppercase tracking-wider text-earth-500">Last Edit</p>
+      <p class="text-sm font-mono text-earth-200 mt-2" data-stat="lastEdit">&mdash;</p>
+    </div>
+  </div>
+
+  <div class="space-y-6" data-sections>
+    {grouped.map(({ group, items }) => (
+      <section class="bg-earth-800/40 border border-earth-700 rounded">
+        <header class="px-4 py-3 border-b border-earth-700 flex items-center justify-between">
+          <h2 class="font-serif text-sm font-semibold uppercase tracking-wider text-earth-300">{group}</h2>
+          <span class="text-xs text-earth-500">{items.length} {items.length === 1 ? 'section' : 'sections'}</span>
+        </header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-earth-700">
+          {items.map((section) => (
+            <a
+              href={`/admin/sections/${section.slug}`}
+              data-section-slug={section.slug}
+              class="group bg-earth-900 hover:bg-earth-800 transition-colors p-4 flex flex-col gap-2"
+            >
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 flex items-center justify-center bg-earth-800 group-hover:bg-earth-700 rounded text-gold transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {section.icon === 'navigation' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />}
+                    {section.icon === 'hero' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z" />}
+                    {section.icon === 'services' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />}
+                    {section.icon === 'discover' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7l9-4 9 4M5 10v10h14V10" />}
+                    {section.icon === 'features' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h4a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h4a2 2 0 012 2v2a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2z" />}
+                    {section.icon === 'destinations' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />}
+                    {section.icon === 'packages' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />}
+                    {section.icon === 'why-us' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />}
+                    {section.icon === 'faq' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />}
+                    {section.icon === 'footer' && <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13h16M4 17h16M4 21h16" />}
+                  </svg>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-serif text-base font-bold text-earth-100 truncate">{section.label}</h3>
+                  <p class="text-xs font-mono text-earth-500 truncate">{section.slug}</p>
+                </div>
+                <a
+                  href={`/#${section.anchor}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-earth-500 hover:text-gold transition-colors p-1"
+                  aria-label={`Preview ${section.label} on site`}
+                  onclick="event.stopPropagation()"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </a>
+              </div>
+              <p class="text-xs text-earth-500" data-last-edited={section.slug}>&nbsp;</p>
+            </a>
+          ))}
+        </div>
+      </section>
     ))}
   </div>
 </AdminLayout>
+
+<script is:inline define:vars={{ csrfToken }}>
+  (function () {
+    const statEls = document.querySelectorAll('[data-stat]');
+
+    function formatRelative(iso) {
+      if (!iso) return '\u2014';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '\u2014';
+      const diff = Date.now() - d.getTime();
+      const min = 60_000, hr = 3_600_000, day = 86_400_000;
+      if (diff < min) return 'just now';
+      if (diff < hr) return Math.floor(diff / min) + 'm ago';
+      if (diff < day) return Math.floor(diff / hr) + 'h ago';
+      if (diff < 30 * day) return Math.floor(diff / day) + 'd ago';
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function loadMeta() {
+      try {
+        const res = await fetch('/api/admin/sections/_meta', { headers: { 'x-csrf-token': csrfToken } });
+        if (!res.ok) return;
+        const body = await res.json();
+        const sections = body.sections || [];
+        const now = Date.now();
+        const weekAgo = now - 7 * 86_400_000;
+        let edits = 0;
+        let mostRecent = null;
+        sections.forEach((s) => {
+          const cell = document.querySelector('[data-last-edited="' + s.slug + '"]');
+          if (cell) {
+            cell.textContent = s.lastEdited ? 'Edited ' + formatRelative(s.lastEdited) : 'Never edited';
+            cell.classList.toggle('text-gold', !!s.lastEdited);
+          }
+          if (s.lastEdited) {
+            const t = new Date(s.lastEdited).getTime();
+            if (t > weekAgo) edits += 1;
+            if (!mostRecent || t > mostRecent) mostRecent = t;
+          }
+        });
+        const editsEl = document.querySelector('[data-stat="edits"]');
+        if (editsEl) editsEl.textContent = String(edits);
+        const lastEl = document.querySelector('[data-stat="lastEdit"]');
+        if (lastEl) lastEl.textContent = mostRecent ? formatRelative(new Date(mostRecent).toISOString()) : '\u2014';
+      } catch (err) {
+        console.warn('Failed to load section metadata', err);
+      }
+    }
+
+    loadMeta();
+
+    async function countUploads() {
+      try {
+        const res = await fetch('/api/admin/uploads/count', { headers: { 'x-csrf-token': csrfToken } });
+        if (!res.ok) return;
+        const body = await res.json();
+        const uploadsEl = document.querySelector('[data-stat="uploads"]');
+        if (uploadsEl && typeof body.count === 'number') uploadsEl.textContent = String(body.count);
+      } catch {
+        /* non-essential */
+      }
+    }
+    countUploads();
+  })();
+</script>
