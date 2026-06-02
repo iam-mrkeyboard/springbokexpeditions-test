@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPageList } from '../lib/pages';
+
+const requestedPath = Astro.url.pathname;
+const pages = await getPageList();
+---
+
+<Layout
+  title="Page not found"
+  description="The page you are looking for does not exist. Explore our safaris, destinations, Zanzibar tours, about, and contact pages."
+>
+  <section class="bg-earth-50 min-h-[80vh] flex items-center justify-center relative overflow-hidden">
+    <div class="absolute inset-0 opacity-[0.04] pointer-events-none" aria-hidden="true">
+      <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 600">
+        <defs>
+          <pattern id="dots" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.4" fill="currentColor" class="text-earth-700" />
+          </pattern>
+        </defs>
+        <rect width="600" height="600" fill="url(#dots)" />
+      </svg>
+    </div>
+
+    <div class="section-padding relative z-10 text-center max-w-3xl">
+      <div class="flex justify-center mb-6" aria-hidden="true">
+        <svg
+          class="w-24 h-24 text-gold animate-[spin_60s_linear_infinite]"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 120 120"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="60" cy="60" r="56" />
+          <circle cx="60" cy="60" r="48" stroke-dasharray="2 6" />
+          <path d="M60 14 L66 60 L60 106 L54 60 Z" fill="currentColor" stroke="none" opacity="0.85" />
+          <path d="M14 60 L60 54 L106 60 L60 66 Z" fill="currentColor" stroke="none" opacity="0.55" />
+          <circle cx="60" cy="60" r="4" fill="currentColor" />
+          <text x="60" y="9" text-anchor="middle" font-size="8" fill="currentColor" stroke="none" font-family="serif">N</text>
+          <text x="60" y="116" text-anchor="middle" font-size="8" fill="currentColor" stroke="none" font-family="serif">S</text>
+          <text x="6" y="63" text-anchor="middle" font-size="8" fill="currentColor" stroke="none" font-family="serif">W</text>
+          <text x="114" y="63" text-anchor="middle" font-size="8" fill="currentColor" stroke="none" font-family="serif">E</text>
+        </svg>
+      </div>
+
+      <p class="section-subtitle">Error 404</p>
+      <h1 class="font-serif text-7xl md:text-8xl lg:text-9xl font-bold text-earth-900 leading-none mb-4">
+        404
+      </h1>
+      <h2 class="font-serif text-2xl md:text-3xl font-bold text-earth-800 mb-4">
+        Looks like you&rsquo;re off the map.
+      </h2>
+      <p class="text-earth-600 text-base md:text-lg max-w-xl mx-auto mb-2">
+        We couldn&rsquo;t find the page you were looking for. It may have moved, or the link may be out of date.
+      </p>
+      <p class="text-earth-500 text-sm font-mono break-all mb-8" data-not-found-path>
+        {requestedPath}
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 mb-14">
+        <a href="/" class="btn-primary">Back to Home</a>
+        <a
+          href="/contact/"
+          class="inline-block border-2 border-earth-700 text-earth-800 font-semibold px-8 py-3 rounded-sm uppercase tracking-wider text-sm transition-all duration-300 hover:bg-earth-800 hover:text-white"
+        >
+          Contact Us
+        </a>
+      </div>
+
+      <div class="border-t border-earth-200 pt-10">
+        <p class="section-subtitle">Or explore one of our pages</p>
+        <h3 class="font-serif text-xl font-bold text-earth-800 mb-6">Where would you like to go?</h3>
+        <nav aria-label="Site pages">
+          <ul class="grid grid-cols-2 md:grid-cols-3 gap-3" role="list">
+            {pages.map((p) => (
+              <li>
+                <a
+                  href={p.navHref}
+                  class="group flex items-center justify-between gap-3 px-4 py-3 bg-white border border-earth-200 rounded-lg shadow-sm hover:border-gold hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  <span class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 flex items-center justify-center bg-earth-50 group-hover:bg-gold/10 rounded text-gold flex-shrink-0 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </span>
+                    <span class="text-left min-w-0">
+                      <span class="block font-serif text-sm font-bold text-earth-800 truncate group-hover:text-gold-dark transition-colors">{p.label}</span>
+                      <span class="block text-[10px] text-earth-500 font-mono truncate">{p.key}</span>
+                    </span>
+                  </span>
+                  <span class="text-gold opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" aria-hidden="true">&rarr;</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+</Layout>
